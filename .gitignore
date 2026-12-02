@@ -5,4 +5,7 @@ dist/
 *.tar.gz
 .env*
 .artifacts/
+node_modules/
+.local-data/
+.sites-runtime/
 

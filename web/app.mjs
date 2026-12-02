@@ -1,7 +1,6 @@
-import { finite, format, escapeHtml as e, windowRows, valuation, csv } from './lib.mjs';
+import { finite, format, escapeHtml as e, windowRows, valuation } from './lib.mjs';
 
 const $ = selector => document.querySelector(selector);
-const REMOTE = 'https://raw.githubusercontent.com/csxiang18/ManageMyMoney/main/web/data/valuations.json';
 let data;
 let selected = '513820';
 let basis = '1';
@@ -26,42 +25,42 @@ function validate(value) {
   return value;
 }
 
-async function request(url) {
-  const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(12000)});
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return validate(await response.json());
+async function request(url, method = 'GET') {
+  const response = await fetch(url, {method, cache:'no-store', signal:AbortSignal.timeout(85000)});
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || `更新失败（${response.status}）`);
+  return body;
 }
 
-async function load() {
+async function load(force = false) {
   if (busy) return;
   busy = true;
   $('#refresh').disabled = true;
-  $('#refresh').textContent = '正在同步…';
+  $('#refresh').innerHTML = '<span class="spinning" aria-hidden="true">↻</span> 更新中…';
+  $('#data-status').textContent = force ? '正在从中证源站更新，完成后自动刷新…' : '正在检查更新日期…';
   $('#load-error').hidden = true;
-  let local = false;
   if (!data) {
-    try { data = await request('./data/valuations.json'); local = true; render(); } catch { /* Try latest remote snapshot next. */ }
+    try { data = validate(await request('./data/valuations.json')); render(); } catch { /* The API remains authoritative. */ }
   }
   try {
-    const remote = await request(REMOTE);
-    if (!data || Date.parse(remote.generatedAt) >= Date.parse(data.generatedAt)) data = remote;
+    const result = await request(force ? './api/refresh' : './api/valuations', force ? 'POST' : 'GET');
+    data = validate(result.data);
     render();
-    $('#data-status').innerHTML = '<strong>已同步数据快照</strong> · 指数日度估值，非盘中行情';
-  } catch {
-    if (data) {
-      render();
-      $('#data-status').textContent = `${local ? '已载入随站快照' : '保留上次快照'} · 云端暂不可达，可稍后重试`;
-    } else {
-      $('#data-status').textContent = '数据暂不可用';
-      $('#fund-cards').innerHTML = '';
-      $('#load-error').textContent = '暂时无法读取数据。请检查网络后点击「同步最新快照」重试。';
+    $('#data-status').textContent = result.message || (result.ok ? '数据已就绪 · 超过 24 小时自动更新' : '部分数据更新失败 · 已保留最后有效数据');
+    if (!result.ok) {
+      $('#load-error').textContent = data.funds.flatMap(fund => fund.errors.map(error => `${fund.etf}：${error}`)).join(' ');
       $('#load-error').hidden = false;
     }
+  } catch (error) {
+    if (data) render();
+    else $('#fund-cards').innerHTML = '';
+    $('#data-status').textContent = '更新失败 · 原有数据未更改';
+    $('#load-error').textContent = `${error.message} 可点击「更新数据」重试。`;
+    $('#load-error').hidden = false;
   } finally {
     busy = false;
     $('#refresh').disabled = false;
-    $('#refresh').innerHTML = '<span aria-hidden="true">↻</span> 同步最新快照';
-    $('#export').disabled = !data;
+    $('#refresh').innerHTML = '<span aria-hidden="true">↻</span> 更新数据';
   }
 }
 
@@ -90,8 +89,9 @@ function water(v) {
 }
 
 function render() {
-  const date = new Date(data.generatedAt).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai', hour12:false});
-  $('#data-time').textContent = `最近拉取 ${date}（北京时间）`;
+  const times = data.funds.flatMap(fund => [fund.lastSuccessAt, fund.factsheetLastSuccessAt]).map(value => Date.parse(value || '')).filter(Number.isFinite);
+  const date = times.length ? new Date(Math.min(...times)).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai', hour12:false}) : '尚未更新';
+  $('#data-time').textContent = `最近成功更新 ${date}（北京时间）`;
   $('#fund-cards').innerHTML = data.funds.map(fund => {
     const row = fund.history.at(-1) ?? {};
     const fact = fund.factsheet;
@@ -104,7 +104,7 @@ function render() {
   }).join('');
   const insufficient = data.funds.filter(fund => valuation(fund.history, `dy${basis}`).score === null);
   $('#coverage-note').innerHTML = insufficient.length ? '<b>历史数据正在积累。</b> 中证日度文件仅提供最近约 20 个交易日，本站持续归档。尚无足够同口径长历史，因此不展示十年分位或四档估值结论。' : '<b>按实际覆盖区间计算。</b> 分位只使用最近 10 年内已归档的同口径数据，实际覆盖日期见下方历史走势。';
-  $('#source-list').innerHTML = data.funds.map(fund => `<div class="source-row"><div>${e(fund.indexCode)} · ${e(fund.shortName)}<small>${e(fund.note)}</small></div><div><a href="${safeLink(fund.sourceUrl)}">日度 XLS</a><a href="${safeLink(fund.factsheetUrl)}" target="_blank" rel="noreferrer">月度 PDF</a></div></div>`).join('');
+  $('#source-list').innerHTML = data.funds.map(fund => `<div class="source-row"><div>${e(fund.indexCode)} · ${e(fund.shortName)}<small>${e(fund.note)}</small></div><span class="source-state">中证官方数据</span></div>`).join('');
   renderChart();
 }
 
@@ -115,6 +115,7 @@ function renderChart() {
   const suffix = metric === 'dy' ? '%' : ' 倍';
   const rows = windowRows(fund.history, years);
   plotted = rows;
+  $('#history-rows').innerHTML = [...rows].reverse().map(row => `<tr><td>${e(row.date)}</td><td>${format(row.pe1)}</td><td>${format(row.pe2)}</td><td>${format(row.dy1,'%')}</td><td>${format(row.dy2,'%')}</td></tr>`).join('');
   selectedPoint = Math.max(0, rows.length - 1);
   document.querySelectorAll('[data-etf]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.etf === selected)));
   document.querySelectorAll('[data-metric]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.metric === metric)));
@@ -161,15 +162,18 @@ function readPoint() {
   if (row) $('#chart-readout').textContent = `${row.date} · ${format(row[`${metric}${basis}`], metric==='dy'?'%':' 倍')}`;
 }
 
-$('#refresh').addEventListener('click', load);
+$('#refresh').addEventListener('click', () => load(true));
 $('#basis').addEventListener('change', event => {basis=event.target.value;if(data)render();});
 document.querySelectorAll('[data-etf]').forEach(button => button.addEventListener('click', () => {selected=button.dataset.etf;renderChart();}));
 document.querySelectorAll('[data-select]').forEach(link => link.addEventListener('click', () => {selected=link.dataset.select;renderChart();}));
 document.querySelectorAll('[data-metric]').forEach(button => button.addEventListener('click', () => {metric=button.dataset.metric;renderChart();}));
 document.querySelectorAll('[data-years]').forEach(button => button.addEventListener('click', () => {years=+button.dataset.years;renderChart();}));
-$('#export').addEventListener('click', () => {
-  if (!data) return;
-  const url=URL.createObjectURL(new Blob([csv(data)],{type:'text/csv;charset=utf-8'}));
-  const link=document.createElement('a');link.href=url;link.download=`红利指数估值-${data.generatedAt.slice(0,10)}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+let lastAutoAttempt = 0;
+function checkAge() {
+  if (document.hidden || busy || !data || Date.now() - lastAutoAttempt < 300000) return;
+  const overdue = data.funds.some(fund => [fund.lastSuccessAt, fund.factsheetLastSuccessAt].some(value => !value || Date.now() - Date.parse(value) > 86400000));
+  if (overdue) { lastAutoAttempt = Date.now(); load(); }
+}
+setInterval(checkAge, 60000);
+document.addEventListener('visibilitychange', checkAge);
 await load();

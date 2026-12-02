@@ -2,3 +2,4 @@
 
 /* Keep interactive controls and task-critical values readable. */
 .button,.nav-item,.compact-control,.compact-control select,.metric-tabs button,.period-tabs button,.segmented button,.valuation-table th,.valuation-table td strong,.dy-label,.card-metrics span,.source-row,.source-row a,.coverage-note,.method-grid p,.formula,.text-link{font-size:.875rem}.data-line,.card-foot,.valuation-table td small,.chart-top span,.chart-stats span,.chart-reader{font-size:.8125rem}.method-grid .muted,.method-note{font-size:.8125rem}.source-row>div:last-child{flex-shrink:0}.source-row a{display:inline-block}
+.history-detail{border-top:1px solid var(--line)}.history-detail summary{cursor:pointer;padding:18px 25px;font-size:.875rem;color:#617c66}.history-detail .table-scroll{max-height:360px;overflow:auto}.source-state{font-size:.8125rem;color:#6b8b70;flex-shrink:0}.spinning{display:inline-block;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
