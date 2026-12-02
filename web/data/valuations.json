@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T07:24:24.131Z",
-  "lastAttemptAt": "2026-12-02T07:24:24.131Z",
+  "generatedAt": "2026-12-02T07:28:42.283287+00:00",
   "funds": [
     {
       "etf": "513820",
@@ -29,7 +28,7 @@
         },
         {
           "date": "2026-11-05",
-          "pe1": 11,
+          "pe1": 11.0,
           "pe2": 8.79,
           "dy1": 5.45,
           "dy2": 6.19
@@ -43,7 +42,7 @@
         },
         {
           "date": "2026-11-09",
-          "pe1": 11,
+          "pe1": 11.0,
           "pe2": 8.76,
           "dy1": 5.33,
           "dy2": 6.19
@@ -167,8 +166,10 @@
         "pb": null,
         "dy": 6.27
       },
-      "lastSuccessAt": "2026-12-02T07:24:20.162Z",
+      "lastSuccessAt": "2026-12-02T07:28:36.340195+00:00",
       "errors": [],
+      "lastAttemptAt": "2026-12-02T07:28:36.340195+00:00",
+      "factsheetLastSuccessAt": "2026-12-02T07:28:36.340195+00:00",
       "indexHub": {
         "seriesId": "efunds-index-hub-v3",
         "source": "易方达指数直通车",
@@ -15007,9 +15008,7 @@
         "error": null
       },
       "status": "ok",
-      "factsheetStatus": "ok",
-      "lastAttemptAt": "2026-12-02T07:24:20.162Z",
-      "factsheetLastSuccessAt": "2026-12-02T07:24:20.162Z"
+      "factsheetStatus": "ok"
     },
     {
       "etf": "159307",
@@ -15108,7 +15107,7 @@
         {
           "date": "2026-11-19",
           "pe1": 9.46,
-          "pe2": 10,
+          "pe2": 10.0,
           "dy1": 4.46,
           "dy2": 4.8
         },
@@ -15175,8 +15174,10 @@
         "pb": 0.79,
         "dy": 4.93
       },
-      "lastSuccessAt": "2026-12-02T07:24:24.130Z",
+      "lastSuccessAt": "2026-12-02T07:28:36.341085+00:00",
       "errors": [],
+      "lastAttemptAt": "2026-12-02T07:28:36.341085+00:00",
+      "factsheetLastSuccessAt": "2026-12-02T07:28:36.341085+00:00",
       "indexHub": {
         "seriesId": "efunds-index-hub-v3",
         "source": "易方达指数直通车",
@@ -29055,9 +29056,7 @@
         "error": null
       },
       "status": "ok",
-      "factsheetStatus": "ok",
-      "lastAttemptAt": "2026-12-02T07:24:24.130Z",
-      "factsheetLastSuccessAt": "2026-12-02T07:24:24.130Z"
+      "factsheetStatus": "ok"
     }
   ]
 }
