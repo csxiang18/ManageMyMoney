@@ -45,18 +45,16 @@ async function request(url, method = 'GET') {
   return body;
 }
 
-async function load(force = false) {
+async function load() {
   if (busy) return;
   busy = true;
-  $('#refresh').disabled = true;
-  $('#refresh').innerHTML = '<span class="spinning" aria-hidden="true">↻</span> 更新中…';
-  $('#data-status').textContent = force ? '正在更新易方达与中证数据，完成后自动刷新…' : '正在检查更新日期…';
+  $('#data-status').textContent = '正在检查更新日期…';
   $('#load-error').hidden = true;
   if (!data) {
     try { data = validate(await request('./data/valuations.json')); render(); } catch { /* The API remains authoritative. */ }
   }
   try {
-    const result = await request(force ? './api/refresh' : './api/valuations', force ? 'POST' : 'GET');
+    const result = await request('./api/valuations');
     data = validate(result.data);
     render();
     $('#data-status').textContent = result.message || (result.ok ? '数据已就绪 · 超过 24 小时自动更新' : '部分数据更新失败 · 已保留最后有效数据');
@@ -68,12 +66,10 @@ async function load(force = false) {
     if (data) render();
     else $('#fund-cards').innerHTML = '';
     $('#data-status').textContent = '更新失败 · 原有数据未更改';
-    $('#load-error').textContent = `${error.message} 可点击「更新数据」重试。`;
+    $('#load-error').textContent = `${error.message} 数据过期时会自动重试，也可重新打开页面检查。`;
     $('#load-error').hidden = false;
   } finally {
     busy = false;
-    $('#refresh').disabled = false;
-    $('#refresh').innerHTML = '<span aria-hidden="true">↻</span> 更新数据';
   }
 }
 
@@ -178,7 +174,6 @@ function readPoint() {
   if (row) $('#chart-readout').textContent = `${row.date} · ${format(row[`${metric}${basis}`], metric==='dy'?'%':' 倍')}`;
 }
 
-$('#refresh').addEventListener('click', () => load(true));
 $('#basis').addEventListener('change', event => {basis=event.target.value;if(data)render();});
 document.querySelectorAll('[data-etf]').forEach(button => button.addEventListener('click', () => {selected=button.dataset.etf;renderChart();}));
 document.querySelectorAll('[data-select]').forEach(link => link.addEventListener('click', () => {selected=link.dataset.select;renderChart();}));

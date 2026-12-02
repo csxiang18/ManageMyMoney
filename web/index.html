@@ -27,7 +27,6 @@
     <header class="topbar"><span>投资工作台 <span class="slash">/</span> <strong>指数估值</strong></span><span class="top-tag">个人观察清单</span></header>
     <section id="overview" class="intro">
       <div><p class="eyebrow">DIVIDEND INDEX OBSERVATORY</p><h1>看懂红利的<span>价值水位</span></h1><p class="subtitle">以股息率为主线，持续观察两只 ETF 背后的指数估值。</p></div>
-      <div class="intro-actions"><button id="refresh" class="button primary"><span aria-hidden="true">↻</span> 更新数据</button></div>
     </section>
     <div class="data-line" aria-live="polite"><span id="data-status">正在读取估值数据…</span><span id="data-time"></span></div>
     <div id="load-error" role="alert" hidden></div>
@@ -49,7 +48,7 @@
     </section>
     <section id="methodology" class="method-grid">
       <article class="panel"><p class="eyebrow">THE METHOD</p><h2>同一把尺，衡量估值</h2><p>参照「指数估值观察表」，这两只红利指数统一以 <b>DY 股息率</b>为主指标，PE 与 PB 辅助观察。</p><div class="formula">DY 估值分位 <span>=</span> 100% − 股息率历史分位</div><p class="muted">分位使用有效样本的中位秩，重复值取并列区间中点。至少积累 120 个有效样本且覆盖 180 天后才显示四档判断；展示实际起止日期，不将短样本称为十年历史。</p><div class="method-note">指数股息率不等于 ETF 分红率，也不等于未来收益率。估值标签描述历史位置，不是买卖信号。</div></article>
-      <article class="panel"><p class="eyebrow">THE SOURCE</p><h2>每一个数字，都有来处</h2><div id="source-list"></div><p class="muted">默认展示易方达指数直通车的日度股息率、PE-TTM 和 PB-LF；中证「总股本 / 计算用股本」及月度 PB 单独保留。不同来源独立计算分位，缺失值显示「—」。所有历史均可在站内查看。</p><p class="method-note">距离上次成功更新超过 24 小时，打开页面或保持页面开启时会自动检查更新。点击上方「更新数据」立即拉取，完成后页面自动刷新。</p></article>
+      <article class="panel"><p class="eyebrow">THE SOURCE</p><h2>每一个数字，都有来处</h2><div id="source-list"></div><p class="muted">默认展示易方达指数直通车的日度股息率、PE-TTM 和 PB-LF；中证「总股本 / 计算用股本」及月度 PB 单独保留。不同来源独立计算分位，缺失值显示「—」。所有历史均可在站内查看。</p><p class="method-note">打开页面或保持页面开启时自动检查更新日期。距离上次成功更新超过 24 小时才拉取新数据，完成后页面自动刷新。</p></article>
     </section>
     <footer><span class="footer-brand">盈 <b>红利观察</b></span><span>ManageMyMoney · 从数据出发，耐心观察。</span><a href="https://mp.weixin.qq.com/s/kGnqwSskoAbSL9Dlo9zYSQ" target="_blank" rel="noreferrer">观察表参考</a></footer>
   </main>
