@@ -1,0 +1,46 @@
+name: Update official index valuations
+on:
+  schedule:
+    # UTC 12:30 / Asia-Shanghai 20:30 on weekdays. GitHub may delay runs.
+    - cron: '30 12 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/update_data.py', 'requirements.txt', '.github/workflows/update-data.yml']
+permissions:
+  contents: write
+concurrency:
+  group: update-valuations
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Pull official data
+        id: pull
+        continue-on-error: true
+        run: python scripts/update_data.py
+      - name: Preserve data and refresh status
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/data/valuations.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'data: refresh official dividend index valuations'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Report upstream failure
+        if: steps.pull.outcome == 'failure'
+        run: |
+          echo 'One or more sources failed. The last valid data has been preserved and marked stale.'
+          exit 1

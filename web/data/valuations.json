@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T06:18:39.911320+00:00",
+  "funds": [
+    {
+      "etf": "513820",
+      "fundName": "汇添富中证港股通高股息投资ETF",
+      "shortName": "港股红利",
+      "indexCode": "930914",
+      "indexName": "中证港股通高股息投资指数",
+      "market": "港股",
+      "currency": "HKD",
+      "constituents": 30,
+      "fundUrl": "https://www.99fund.com/main/products/pofund/513820/fundinfo.shtml",
+      "note": "观察港元版 930914；人民币版本为 930915。ETF 业绩基准按估值汇率调整。",
+      "source": "中证指数有限公司",
+      "seriesId": "csi-indicator-v1",
+      "sourceUrl": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/file/autofile/indicator/930914indicator.xls",
+      "factsheetUrl": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/930914factsheet.pdf",
+      "indexUrl": "https://www.csindex.com.cn/#/indices/family/detail?indexCode=930914",
+      "history": [
+        {
+          "date": "2026-11-04",
+          "pe1": 10.85,
+          "pe2": 8.8,
+          "dy1": 5.41,
+          "dy2": 6.17
+        },
+        {
+          "date": "2026-11-05",
+          "pe1": 11.0,
+          "pe2": 8.79,
+          "dy1": 5.45,
+          "dy2": 6.19
+        },
+        {
+          "date": "2026-11-06",
+          "pe1": 10.96,
+          "pe2": 8.76,
+          "dy1": 5.35,
+          "dy2": 6.19
+        },
+        {
+          "date": "2026-11-09",
+          "pe1": 11.0,
+          "pe2": 8.76,
+          "dy1": 5.33,
+          "dy2": 6.19
+        },
+        {
+          "date": "2026-11-10",
+          "pe1": 11.06,
+          "pe2": 8.73,
+          "dy1": 5.3,
+          "dy2": 6.22
+        },
+        {
+          "date": "2026-11-11",
+          "pe1": 10.98,
+          "pe2": 8.71,
+          "dy1": 5.34,
+          "dy2": 6.27
+        },
+        {
+          "date": "2026-11-12",
+          "pe1": 10.93,
+          "pe2": 8.64,
+          "dy1": 5.36,
+          "dy2": 6.32
+        },
+        {
+          "date": "2026-11-13",
+          "pe1": 10.93,
+          "pe2": 8.61,
+          "dy1": 5.36,
+          "dy2": 6.34
+        },
+        {
+          "date": "2026-11-16",
+          "pe1": 11.03,
+          "pe2": 8.71,
+          "dy1": 5.31,
+          "dy2": 6.26
+        },
+        {
+          "date": "2026-11-17",
+          "pe1": 10.92,
+          "pe2": 8.69,
+          "dy1": 5.36,
+          "dy2": 6.28
+        },
+        {
+          "date": "2026-11-18",
+          "pe1": 10.84,
+          "pe2": 8.67,
+          "dy1": 5.41,
+          "dy2": 6.29
+        },
+        {
+          "date": "2026-11-19",
+          "pe1": 10.74,
+          "pe2": 8.58,
+          "dy1": 5.45,
+          "dy2": 6.35
+        },
+        {
+          "date": "2026-11-20",
+          "pe1": 10.63,
+          "pe2": 8.49,
+          "dy1": 5.51,
+          "dy2": 6.42
+        },
+        {
+          "date": "2026-11-23",
+          "pe1": 10.51,
+          "pe2": 8.41,
+          "dy1": 5.58,
+          "dy2": 6.49
+        },
+        {
+          "date": "2026-11-24",
+          "pe1": 10.46,
+          "pe2": 8.33,
+          "dy1": 5.6,
+          "dy2": 6.55
+        },
+        {
+          "date": "2026-11-25",
+          "pe1": 10.39,
+          "pe2": 8.27,
+          "dy1": 5.64,
+          "dy2": 6.59
+        },
+        {
+          "date": "2026-11-26",
+          "pe1": 10.51,
+          "pe2": 8.37,
+          "dy1": 5.58,
+          "dy2": 6.51
+        },
+        {
+          "date": "2026-11-27",
+          "pe1": 10.41,
+          "pe2": 8.36,
+          "dy1": 5.63,
+          "dy2": 6.52
+        },
+        {
+          "date": "2026-11-30",
+          "pe1": 10.43,
+          "pe2": 8.38,
+          "dy1": 5.62,
+          "dy2": 6.5
+        },
+        {
+          "date": "2026-12-01",
+          "pe1": 10.51,
+          "pe2": 8.45,
+          "dy1": 5.57,
+          "dy2": 6.43
+        }
+      ],
+      "factsheet": {
+        "date": "2026-10-30",
+        "pe": null,
+        "pb": null,
+        "dy": 6.27
+      },
+      "lastSuccessAt": "2026-12-02T06:18:38.256391+00:00",
+      "errors": [],
+      "status": "ok",
+      "factsheetStatus": "ok"
+    },
+    {
+      "etf": "159307",
+      "fundName": "博时中证红利低波动100ETF",
+      "shortName": "红利低波100",
+      "indexCode": "930955",
+      "indexName": "中证红利低波动100指数",
+      "market": "A股",
+      "currency": "CNY",
+      "constituents": 100,
+      "fundUrl": "https://fund.eastmoney.com/159307.html",
+      "note": "跟踪中证红利低波动100指数；以股息率和波动率共同加权。",
+      "source": "中证指数有限公司",
+      "seriesId": "csi-indicator-v1",
+      "sourceUrl": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/file/autofile/indicator/930955indicator.xls",
+      "factsheetUrl": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/930955factsheet.pdf",
+      "indexUrl": "https://www.csindex.com.cn/#/indices/family/detail?indexCode=930955",
+      "history": [
+        {
+          "date": "2026-11-04",
+          "pe1": 9.06,
+          "pe2": 9.84,
+          "dy1": 4.65,
+          "dy2": 4.88
+        },
+        {
+          "date": "2026-11-05",
+          "pe1": 9.01,
+          "pe2": 9.81,
+          "dy1": 4.68,
+          "dy2": 4.89
+        },
+        {
+          "date": "2026-11-06",
+          "pe1": 9.09,
+          "pe2": 9.88,
+          "dy1": 4.64,
+          "dy2": 4.86
+        },
+        {
+          "date": "2026-11-09",
+          "pe1": 9.15,
+          "pe2": 9.86,
+          "dy1": 4.61,
+          "dy2": 4.86
+        },
+        {
+          "date": "2026-11-10",
+          "pe1": 9.12,
+          "pe2": 9.83,
+          "dy1": 4.62,
+          "dy2": 4.88
+        },
+        {
+          "date": "2026-11-11",
+          "pe1": 9.03,
+          "pe2": 9.75,
+          "dy1": 4.67,
+          "dy2": 4.92
+        },
+        {
+          "date": "2026-11-12",
+          "pe1": 9.07,
+          "pe2": 9.71,
+          "dy1": 4.65,
+          "dy2": 4.94
+        },
+        {
+          "date": "2026-11-13",
+          "pe1": 9.21,
+          "pe2": 9.79,
+          "dy1": 4.57,
+          "dy2": 4.9
+        },
+        {
+          "date": "2026-11-16",
+          "pe1": 9.4,
+          "pe2": 9.96,
+          "dy1": 4.48,
+          "dy2": 4.81
+        },
+        {
+          "date": "2026-11-17",
+          "pe1": 9.44,
+          "pe2": 10.02,
+          "dy1": 4.47,
+          "dy2": 4.79
+        },
+        {
+          "date": "2026-11-18",
+          "pe1": 9.44,
+          "pe2": 10.02,
+          "dy1": 4.47,
+          "dy2": 4.79
+        },
+        {
+          "date": "2026-11-19",
+          "pe1": 9.46,
+          "pe2": 10.0,
+          "dy1": 4.46,
+          "dy2": 4.8
+        },
+        {
+          "date": "2026-11-20",
+          "pe1": 9.6,
+          "pe2": 9.96,
+          "dy1": 4.39,
+          "dy2": 4.82
+        },
+        {
+          "date": "2026-11-23",
+          "pe1": 9.48,
+          "pe2": 9.89,
+          "dy1": 4.45,
+          "dy2": 4.85
+        },
+        {
+          "date": "2026-11-24",
+          "pe1": 9.53,
+          "pe2": 9.83,
+          "dy1": 4.42,
+          "dy2": 4.88
+        },
+        {
+          "date": "2026-11-25",
+          "pe1": 9.55,
+          "pe2": 9.84,
+          "dy1": 4.41,
+          "dy2": 4.88
+        },
+        {
+          "date": "2026-11-26",
+          "pe1": 9.58,
+          "pe2": 9.83,
+          "dy1": 4.4,
+          "dy2": 4.88
+        },
+        {
+          "date": "2026-11-27",
+          "pe1": 9.45,
+          "pe2": 9.83,
+          "dy1": 4.46,
+          "dy2": 4.88
+        },
+        {
+          "date": "2026-11-30",
+          "pe1": 9.35,
+          "pe2": 9.8,
+          "dy1": 4.49,
+          "dy2": 4.9
+        },
+        {
+          "date": "2026-12-01",
+          "pe1": 9.38,
+          "pe2": 9.85,
+          "dy1": 4.47,
+          "dy2": 4.88
+        }
+      ],
+      "factsheet": {
+        "date": "2026-10-30",
+        "pe": 9.21,
+        "pb": 0.79,
+        "dy": 4.93
+      },
+      "lastSuccessAt": "2026-12-02T06:18:38.256767+00:00",
+      "errors": [],
+      "status": "ok",
+      "factsheetStatus": "ok"
+    }
+  ]
+}
