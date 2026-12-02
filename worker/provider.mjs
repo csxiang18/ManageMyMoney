@@ -1,5 +1,6 @@
 import { read, utils } from 'xlsx';
 import { getDocumentProxy } from 'unpdf';
+import {sourceFetch,sourceFailure} from './source-fetch.mjs';
 
 export const numeric = value => {
   if (value === null || value === undefined || ['', '--', '-'].includes(String(value).trim())) return null;
@@ -62,8 +63,7 @@ export async function parseFactsheet(bytes, code) {
 async function download(url) {
   for(let attempt=0;attempt<2;attempt++) {
     try {
-      const response=await fetch(url,{signal:AbortSignal.timeout(18000),headers:{'User-Agent':'ManageMyMoney/1.0','Referer':'https://www.csindex.com.cn/'},redirect:'error'});
-      if(!response.ok) throw new Error(`中证数据源暂不可用（${response.status}）`);
+      const response=await sourceFetch(url,{signal:AbortSignal.timeout(18000),headers:{'User-Agent':'ManageMyMoney/1.0','Referer':'https://www.csindex.com.cn/'}});
       if(Number(response.headers.get('content-length'))>5_000_000) throw new Error('官方文件大小异常');
       const reader=response.body.getReader();const chunks=[];let total=0;
       while(true){const {value,done}=await reader.read();if(done)break;total+=value.length;if(total>5_000_000){await reader.cancel();throw new Error('官方文件大小异常');}chunks.push(value);}
@@ -80,8 +80,8 @@ export async function updateFund(previous) {
   const now=new Date().toISOString();
   fund.lastAttemptAt=now;
   if(daily.status==='fulfilled') {fund.history=mergeRows(fund.history,daily.value);fund.status='ok';fund.lastSuccessAt=now;}
-  else {fund.status=fund.history.length?'stale':'unavailable';fund.errors.push('日度估值更新失败，请稍后重试。');}
+  else {fund.status=fund.history.length?'stale':'unavailable';fund.errors.push(`中证日度：${sourceFailure(daily.reason,'csi-daily',fund.indexCode)}；已保留原数据。`);}
   if(monthly.status==='fulfilled') {if(!fund.factsheet||monthly.value.date>=fund.factsheet.date)fund.factsheet=monthly.value;fund.factsheetStatus='ok';fund.factsheetLastSuccessAt=now;}
-  else {fund.factsheetStatus=fund.factsheet?'stale':'unavailable';fund.errors.push('月度估值更新失败，请稍后重试。');}
+  else {fund.factsheetStatus=fund.factsheet?'stale':'unavailable';fund.errors.push(`中证月度：${sourceFailure(monthly.reason,'csi-monthly',fund.indexCode)}；已保留原数据。`);}
   return fund;
 }

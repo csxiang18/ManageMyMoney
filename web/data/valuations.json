@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T07:03:29.113497+00:00",
+  "generatedAt": "2026-12-02T07:24:24.131Z",
+  "lastAttemptAt": "2026-12-02T07:24:24.131Z",
   "funds": [
     {
       "etf": "513820",
@@ -28,7 +29,7 @@
         },
         {
           "date": "2026-11-05",
-          "pe1": 11.0,
+          "pe1": 11,
           "pe2": 8.79,
           "dy1": 5.45,
           "dy2": 6.19
@@ -42,7 +43,7 @@
         },
         {
           "date": "2026-11-09",
-          "pe1": 11.0,
+          "pe1": 11,
           "pe2": 8.76,
           "dy1": 5.33,
           "dy2": 6.19
@@ -166,14 +167,14 @@
         "pb": null,
         "dy": 6.27
       },
-      "lastSuccessAt": "2026-12-02T07:03:23.308700+00:00",
+      "lastSuccessAt": "2026-12-02T07:24:20.162Z",
       "errors": [],
       "indexHub": {
         "seriesId": "efunds-index-hub-v3",
         "source": "易方达指数直通车",
         "sourceUrl": "https://www.etf.com.cn",
-        "lastSuccessAt": "2026-12-02T06:55:39.908185+00:00",
-        "lastAttemptAt": "2026-12-02T06:55:39.908185+00:00",
+        "lastSuccessAt": "2026-12-02T07:24:18.449Z",
+        "lastAttemptAt": "2026-12-02T07:24:18.449Z",
         "status": "ok",
         "history": [
           {
@@ -15002,10 +15003,13 @@
             "peh": 7.5483,
             "pbh": 0.7427
           }
-        ]
+        ],
+        "error": null
       },
       "status": "ok",
-      "factsheetStatus": "ok"
+      "factsheetStatus": "ok",
+      "lastAttemptAt": "2026-12-02T07:24:20.162Z",
+      "factsheetLastSuccessAt": "2026-12-02T07:24:20.162Z"
     },
     {
       "etf": "159307",
@@ -15104,7 +15108,7 @@
         {
           "date": "2026-11-19",
           "pe1": 9.46,
-          "pe2": 10.0,
+          "pe2": 10,
           "dy1": 4.46,
           "dy2": 4.8
         },
@@ -15171,14 +15175,14 @@
         "pb": 0.79,
         "dy": 4.93
       },
-      "lastSuccessAt": "2026-12-02T07:03:23.309291+00:00",
+      "lastSuccessAt": "2026-12-02T07:24:24.130Z",
       "errors": [],
       "indexHub": {
         "seriesId": "efunds-index-hub-v3",
         "source": "易方达指数直通车",
         "sourceUrl": "https://www.etf.com.cn",
-        "lastSuccessAt": "2026-12-02T06:55:39.908185+00:00",
-        "lastAttemptAt": "2026-12-02T06:55:39.908185+00:00",
+        "lastSuccessAt": "2026-12-02T07:24:18.449Z",
+        "lastAttemptAt": "2026-12-02T07:24:18.449Z",
         "status": "ok",
         "history": [
           {
@@ -28102,7 +28106,7 @@
           {
             "date": "2026-04-10",
             "dyh": 4.7347,
-            "peh": 9.0,
+            "peh": 9,
             "pbh": 0.9059
           },
           {
@@ -29047,10 +29051,13 @@
             "peh": 9.7764,
             "pbh": 0.9121
           }
-        ]
+        ],
+        "error": null
       },
       "status": "ok",
-      "factsheetStatus": "ok"
+      "factsheetStatus": "ok",
+      "lastAttemptAt": "2026-12-02T07:24:24.130Z",
+      "factsheetLastSuccessAt": "2026-12-02T07:24:24.130Z"
     }
   ]
 }

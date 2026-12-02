@@ -66,3 +66,18 @@ test('backfilled series have complete metrics, real coverage and independent per
     assert.equal(valuation(fund.history,'dy1',100).score,null);
   }
 });
+
+test('a fresh verified snapshot clears older failed attempts without forcing another update',async()=>{
+  const failed=structuredClone(seed);
+  failed.lastAttemptAt='2026-12-02T06:00:00Z';
+  for(const f of failed.funds){
+    f.lastAttemptAt=f.lastSuccessAt='2026-12-02T06:00:00Z';
+    delete f.factsheetLastSuccessAt;
+    f.status=f.factsheetStatus='stale';f.errors=['old failure'];
+    f.indexHub.lastSuccessAt=f.indexHub.lastAttemptAt='2026-12-02T06:00:00Z';
+    f.indexHub.status='stale';f.indexHub.error='old failure';
+  }
+  const data=await readSnapshot({get:async()=>({json:async()=>failed})},seed);
+  for(const f of data.funds){assert.equal(f.status,'ok');assert.equal(f.factsheetStatus,'ok');assert.equal(f.indexHub.status,'ok');assert.deepEqual(f.errors,[]);}
+  assert.equal(needsRefresh(data,Date.parse(seed.generatedAt)+600000),false);
+});

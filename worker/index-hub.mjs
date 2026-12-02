@@ -1,4 +1,5 @@
 // Runtime adapter for the website. Backfills use the official installed Python client.
+import {sourceFetch,sourceFailure,SourceError} from './source-fetch.mjs';
 const BASE='https://www.etf.com.cn/api/etf-api-service/skill/v3/index/';
 const DAY=86400000;
 const iso=value=>new Date(value).toISOString().slice(0,10);
@@ -6,7 +7,8 @@ const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.p
 const numeric=value=>value===null||value===undefined?null:typeof value==='number'&&Number.isFinite(value)&&value>=0?value:(()=>{throw new Error('估值数值格式异常');})();
 
 export function parseHubGroups(body,codes,metric,begin,end) {
-  if(body.success!==true||![0,'0','0000',null,undefined].includes(body.code)||!Array.isArray(body.data))throw new Error('指数直通车请求失败，请检查授权或额度');
+  if(body.success!==true||![0,'0','0000',null,undefined].includes(body.code))throw new SourceError(String(body.code)==='1001'?'AUTH':'UPSTREAM');
+  if(!Array.isArray(body.data))throw new Error('指数直通车返回结构异常');
   return Object.fromEntries(codes.map(code=>{
     const groups=body.data.filter(g=>g.trdCode===code);
     if(groups.length!==1||!Array.isArray(groups[0].items)||groups[0].truncated)throw new Error('指数直通车返回缺失或截断的历史');
@@ -24,8 +26,7 @@ export function parseHubGroups(body,codes,metric,begin,end) {
 async function request(metric,codes,begin,end,key,fetcher) {
   const url=new URL(BASE+metric+'/history');
   url.search=new URLSearchParams({indexCodes:codes.join(','),beginDate:begin,endDate:end});
-  const response=await fetcher(url,{headers:{Authorization:`Bearer ${key}`,'X-Caller-Type':'external'},signal:AbortSignal.timeout(20000),redirect:'error'});
-  if(!response.ok)throw new Error('指数直通车连接失败');
+  const response=await sourceFetch(url,{headers:{Authorization:`Bearer ${key}`,'X-Caller-Type':'external'},signal:AbortSignal.timeout(20000)},fetcher);
   return parseHubGroups(await response.json(),codes,metric,begin,end);
 }
 
@@ -33,7 +34,7 @@ export async function updateIndexHub(funds,key,{fetcher=fetch,now=Date.now()}={}
   const nowISO=new Date(now).toISOString();
   const clones=structuredClone(funds);
   try {
-    if(!key)throw new Error('未配置指数直通车授权');
+    if(!key)throw new SourceError('MISSING_KEY');
     const codes=clones.map(f=>f.indexCode);
     // Recheck a week of overlapping observations to include provider corrections.
     const dates=clones.flatMap(f=>['dyh','peh','pbh'].map(metric=>f.indexHub?.history.findLast(row=>row[metric]!==null&&row[metric]!==undefined)?.date));
@@ -49,7 +50,8 @@ export async function updateIndexHub(funds,key,{fetcher=fetch,now=Date.now()}={}
       begin=iso(Date.parse(stop)+DAY);
     }
     return clones.map(f=>({...f,indexHub:{...f.indexHub,status:'ok',error:null,lastAttemptAt:nowISO,lastSuccessAt:nowISO,history:[...merged[f.indexCode].values()].sort((a,b)=>a.date.localeCompare(b.date))}}));
-  } catch {
-    return clones.map(f=>({...f,indexHub:{...f.indexHub,status:'stale',lastAttemptAt:nowISO,error:'指数直通车更新失败，请检查授权、额度或网络；已保留历史数据。'}}));
+  } catch(error) {
+    const reason=sourceFailure(error,'index-hub',clones.map(f=>f.indexCode).join(','));
+    return clones.map(f=>({...f,indexHub:{...f.indexHub,status:'stale',lastAttemptAt:nowISO,error:`指数直通车：${reason}；已保留历史数据。`}}));
   }
 }

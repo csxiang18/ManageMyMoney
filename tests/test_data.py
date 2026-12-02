@@ -38,6 +38,21 @@ class DataTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 data.parse_factsheet(b"", "930914")
 
+class RefreshMetadataTests(unittest.TestCase):
+    def test_archive_success_records_both_success_times_and_attempt(self):
+        with patch.object(data, 'fetch', return_value=b''), patch.object(data, 'parse_indicators', return_value=[{'date':'2026-12-01','dy1':5.5}]), patch.object(data, 'parse_factsheet', return_value={'date':'2026-10-30','pb':.8}):
+            result = data.update_fund(data.FUNDS[0], {})
+        self.assertEqual(result['factsheetLastSuccessAt'], result['lastSuccessAt'])
+        self.assertEqual(result['lastAttemptAt'], result['lastSuccessAt'])
+        self.assertIsNotNone(result['factsheetLastSuccessAt'])
+
+    def test_archive_failure_retains_monthly_success_time(self):
+        previous = {'factsheet':{'date':'2026-10-30','pb':.8}, 'factsheetLastSuccessAt':'2026-11-01T00:00:00Z'}
+        with patch.object(data, 'fetch', side_effect=TimeoutError('timeout')):
+            result = data.update_fund(data.FUNDS[0], previous)
+        self.assertEqual(result['factsheetLastSuccessAt'], previous['factsheetLastSuccessAt'])
+        self.assertGreater(result['lastAttemptAt'], previous['factsheetLastSuccessAt'])
+
 
 if __name__ == "__main__":
     unittest.main()
