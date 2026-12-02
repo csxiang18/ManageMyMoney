@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T06:18:39.911320+00:00",
+  "generatedAt": "2026-12-02T06:39:31.644034+00:00",
   "funds": [
     {
       "etf": "513820",
@@ -166,7 +166,7 @@
         "pb": null,
         "dy": 6.27
       },
-      "lastSuccessAt": "2026-12-02T06:18:38.256391+00:00",
+      "lastSuccessAt": "2026-12-02T06:39:25.387617+00:00",
       "errors": [],
       "status": "ok",
       "factsheetStatus": "ok"
@@ -335,7 +335,7 @@
         "pb": 0.79,
         "dy": 4.93
       },
-      "lastSuccessAt": "2026-12-02T06:18:38.256767+00:00",
+      "lastSuccessAt": "2026-12-02T06:39:25.388402+00:00",
       "errors": [],
       "status": "ok",
       "factsheetStatus": "ok"
