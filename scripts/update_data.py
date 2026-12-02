@@ -119,6 +119,8 @@ def update_fund(fund, previous, fixture_dir=None):
     factsheet_url = BASE + f"indices/detail/files/zh_CN/{code}factsheet.pdf"
     result = {**fund, "source": "中证指数有限公司", "seriesId": "csi-indicator-v1", "sourceUrl": indicator_url, "factsheetUrl": factsheet_url, "indexUrl": f"https://www.csindex.com.cn/#/indices/family/detail?indexCode={code}", "history": previous.get("history", []), "factsheet": previous.get("factsheet"), "lastSuccessAt": previous.get("lastSuccessAt"), "errors": []}
     now = datetime.now(timezone.utc).isoformat()
+    if previous.get('indexHub'):
+        result['indexHub'] = previous['indexHub']
     try:
         content = (fixture_dir / f"csi{code}.xls").read_bytes() if fixture_dir else fetch(indicator_url)
         result["history"] = merge_rows(result["history"], parse_indicators(content, code))

@@ -1,6 +1,7 @@
 import assets from 'site-assets';
 import seed from '../web/data/valuations.json';
 import {updateFund} from './provider.mjs';
+import {updateIndexHub} from './index-hub.mjs';
 import {needsRefresh,readSnapshot,saveSnapshot} from './store.mjs';
 let pending;
 const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -9,11 +10,12 @@ async function refresh(env) {
   if(pending)return pending;
   pending=(async()=>{
     const current=await readSnapshot(env.BUCKET,seed);
-    const funds=await Promise.all(current.funds.map(updateFund));
+    const [official,hub]=await Promise.all([Promise.all(current.funds.map(updateFund)),updateIndexHub(current.funds,env.INDEX_HUB_API_KEY)]);
+    const funds=official.map(fund=>({...fund,indexHub:hub.find(item=>item.etf===fund.etf).indexHub}));
     const now=new Date().toISOString();
     const incoming={schemaVersion:1,generatedAt:now,lastAttemptAt:now,funds};
     const saved=await saveSnapshot(env.BUCKET,incoming,seed);
-    const ok=funds.every(fund=>fund.status==='ok'&&fund.factsheetStatus==='ok');
+    const ok=funds.every(fund=>fund.status==='ok'&&fund.factsheetStatus==='ok'&&fund.indexHub?.status==='ok');
     return {data:saved,updated:true,ok,message:ok?'已检查源站，页面数据已刷新':'部分数据更新失败，已保留原数据'};
   })();
   try {return await pending;}finally{pending=null;}
@@ -25,7 +27,7 @@ export default {
       if(path==='/api/valuations'&&request.method==='GET') {
         const data=await readSnapshot(env.BUCKET,seed);
         if(needsRefresh(data))return json(await refresh(env));
-        return json({data,updated:false,ok:data.funds.every(fund=>fund.status==='ok'&&fund.factsheetStatus==='ok')});
+        return json({data,updated:false,ok:data.funds.every(fund=>fund.status==='ok'&&fund.factsheetStatus==='ok'&&fund.indexHub?.status==='ok')});
       }
       if(path==='/api/refresh'&&request.method==='POST') {
         const origin=request.headers.get('Origin');
