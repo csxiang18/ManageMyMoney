@@ -123,6 +123,8 @@ def update_fund(fund, previous, fixture_dir=None):
     result['factsheetLastSuccessAt'] = previous.get('factsheetLastSuccessAt')
     if previous.get('indexHub'):
         result['indexHub'] = previous['indexHub']
+    if previous.get('distributions'):
+        result['distributions'] = previous['distributions']
     try:
         content = (fixture_dir / f"csi{code}.xls").read_bytes() if fixture_dir else fetch(indicator_url)
         result["history"] = merge_rows(result["history"], parse_indicators(content, code))

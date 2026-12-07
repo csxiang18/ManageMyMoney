@@ -1,4 +1,5 @@
 import { finite, format, escapeHtml as e, windowRows, valuation } from './lib.mjs';
+import { dividendSummary, monthlyRecord, payoutRate } from './dividends.mjs';
 
 const $ = selector => document.querySelector(selector);
 let data;
@@ -9,11 +10,13 @@ let years = 100;
 let plotted = [];
 let selectedPoint = 0;
 let busy = false;
+let dividendSelected = '513820';
+let dividendYear = 'all';
 const historyFor = fund => basis === 'h' ? fund.indexHub?.history ?? [] : fund.history;
 const basisName = () => basis === 'h' ? '易方达指数直通车' : `中证 · ${basis === '1' ? '总股本' : '计算用股本'}`;
 const rankText = (fund, key) => { const v=valuation(historyFor(fund),key); return v.score===null?'分位待积累':`近10年内 ${v.score.toFixed(1)}%位`; };
 const metricName = () => ({dy:'股息率',pe:'市盈率',pb:'市净率'})[metric];
-const successTimes = fund => [fund.lastSuccessAt, fund.factsheetLastSuccessAt, ...(fund.indexHub ? [fund.indexHub.lastSuccessAt] : [])];
+const successTimes = fund => [fund.lastSuccessAt, fund.factsheetLastSuccessAt, ...(fund.indexHub ? [fund.indexHub.lastSuccessAt] : []), ...(fund.distributions ? [fund.distributions.lastSuccessAt] : [])];
 
 function validate(value) {
   if (value?.schemaVersion !== 1 || !Array.isArray(value.funds) || value.funds.length !== 2 || !Number.isFinite(Date.parse(value.generatedAt))) throw new Error('数据格式不匹配');
@@ -59,7 +62,7 @@ async function load() {
     render();
     $('#data-status').textContent = result.message || (result.ok ? '数据已就绪 · 超过 24 小时自动更新' : '部分数据更新失败 · 已保留最后有效数据');
     if (!result.ok) {
-      $('#load-error').textContent = data.funds.flatMap(fund => [...(fund.errors ?? []), ...(fund.indexHub?.error ? [fund.indexHub.error] : [])].map(error => `${fund.etf}：${error}`)).join(' ');
+      $('#load-error').textContent = data.funds.flatMap(fund => [...(fund.errors ?? []), ...(fund.indexHub?.error ? [fund.indexHub.error] : []), ...(fund.distributions?.error ? [fund.distributions.error] : [])].map(error => `${fund.etf}：${error}`)).join(' ');
       $('#load-error').hidden = false;
     }
   } catch (error) {
@@ -117,6 +120,34 @@ function render() {
   document.querySelector('[data-metric="pb"]').disabled = basis !== 'h';
   if (basis !== 'h' && metric === 'pb') metric = 'dy';
   renderChart();
+  renderDividends();
+}
+
+const money = (value, digits=4) => finite(value) ? value.toFixed(digits) : '—';
+function renderDividends() {
+  if(!data)return;
+  $('#dividend-cards').innerHTML=data.funds.map(fund=>{
+    const d=fund.distributions,s=dividendSummary(d);
+    if(!s)return `<article class="dividend-card"><h3>${e(fund.shortName)} · ${e(fund.etf)}</h3><p>分红数据暂缺</p></article>`;
+    const stale=d.status!=='ok';
+    return `<article class="dividend-card"><div class="fund-head"><h3>${e(fund.shortName)}</h3><span class="code-chip">${e(fund.etf)}</span></div><p class="dividend-label">近 12 个月现金分红率 · TTM${stale?'（保留快照）':''}</p><strong class="dividend-number">${format(s.ttmRate,'%')}</strong><p class="dividend-reference">${e(s.end)} 收盘价 ${money(d.price.close,3)} 元 · 过去 12 个月派息 ${money(s.ttmCash)} 元/份（${s.ttmCount} 次）</p><div class="dividend-stats"><div><span>最近一次派息</span><b>${money(s.latest?.cash)} 元/份</b><small>${e(s.latest?.payDate??'暂无')}</small></div><div><span>成立以来已发放</span><b>${money(s.totalCash)} 元/份</b><small>${s.paid.length} 次 · 成立 ${e(d.establishedAt)}</small></div></div>${stale?'<p class="dividend-warning">本次更新未成功，以上为最后有效记录。</p>':''}</article>`;
+  }).join('');
+  const fund=data.funds.find(f=>f.etf===dividendSelected),d=fund?.distributions;
+  document.querySelectorAll('[data-dividend-etf]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dividendEtf===dividendSelected)));
+  if(!d?.records){$('#dividend-rows').innerHTML='<tr><td colspan="6">暂无分红记录</td></tr>';$('#dividend-frequency').textContent='';$('#dividend-coverage').textContent='';$('#dividend-updated').textContent='';return;}
+  const years=[...new Set(d.records.map(r=>r.recordDate.slice(0,4)))].sort().reverse();
+  if(dividendYear!=='all'&&!years.includes(dividendYear))dividendYear='all';
+  $('#dividend-year').innerHTML='<option value="all">全部年份</option>'+years.map(year=>`<option value="${e(year)}">${e(year)} 年</option>`).join('');
+  $('#dividend-year').value=dividendYear;
+  const frequency=monthlyRecord(d);
+  const text=frequency.first?(frequency.consecutive?`${frequency.first} 至 ${frequency.last}，连续 ${frequency.months} 个月有现金分红。`:`首次发放 ${frequency.first}，最近发放 ${frequency.last}；期间并非每月分红。`):'暂无已发放的分红记录。';
+  $('#dividend-frequency').textContent=`${fund.etf} 成立于 ${d.establishedAt}。${text}按红利发放月份统计，当前未结束的月份不判定为漏分红。`;
+  const rows=d.records.filter(r=>dividendYear==='all'||r.recordDate.startsWith(dividendYear)).slice().reverse();
+  $('#dividend-caption').textContent=`${fund.shortName} ${fund.etf} · ${rows.length} 次分红（按权益登记日筛选）`;
+  $('#dividend-rows').innerHTML=rows.map(row=>`<tr><td>${e(row.recordDate)}<small>基准日 ${e(row.baseDate)}</small></td><td>${e(row.payDate??'尚未提供')}${row.payDate>d.asOf?'<small>尚未发放</small>':''}</td><td>${money(row.cash)}</td><td>${money(row.cash*10)}</td><td>${money(row.recordClose,3)}${row.recordClose===null?'<small>该日价格暂缺</small>':''}</td><td><b>${format(payoutRate(row),'%')}</b><small>单次 · 未年化</small></td></tr>`).join('')||'<tr><td colspan="6">该年份暂无分红记录</td></tr>';
+  const missing=d.records.filter(r=>r.recordClose===null).length;
+  $('#dividend-coverage').textContent=`已收录 ${d.records.length} 次分红。日行情接口最多返回最近 500 天；${missing?`${missing} 次较早或缺少登记日行情的分红，仅展示金额，分红率留空，不用今天的价格代替历史价格。`:'全部记录均有登记日价格。'}已取得的历史登记日价格会持续保留。`;
+  $('#dividend-updated').textContent=`分红核验截止 ${d.asOf}；最近成功更新 ${new Date(d.lastSuccessAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}（北京时间）。`;
 }
 
 function renderChart() {
@@ -175,6 +206,8 @@ function readPoint() {
 }
 
 $('#basis').addEventListener('change', event => {basis=event.target.value;if(data)render();});
+document.querySelectorAll('[data-dividend-etf]').forEach(button=>button.addEventListener('click',()=>{dividendSelected=button.dataset.dividendEtf;renderDividends();}));
+$('#dividend-year').addEventListener('change',event=>{dividendYear=event.target.value;renderDividends();});
 document.querySelectorAll('[data-etf]').forEach(button => button.addEventListener('click', () => {selected=button.dataset.etf;renderChart();}));
 document.querySelectorAll('[data-select]').forEach(link => link.addEventListener('click', () => {selected=link.dataset.select;renderChart();}));
 document.querySelectorAll('[data-metric]').forEach(button => button.addEventListener('click', () => {metric=button.dataset.metric;renderChart();}));

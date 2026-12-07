@@ -19,11 +19,11 @@ test('provider responses reject truncation, wrong code, date leakage and duplica
 });
 test('migrating an old R2 snapshot adds backfill without dropping newer CSI rows',async()=>{
   const old=structuredClone(seed);old.funds.forEach(f=>delete f.indexHub);
-  old.funds[0].history.push({date:'2026-12-02',dy1:5.5});
-  old.funds[0].lastSuccessAt='2026-12-03T00:00:00Z';
+  old.funds[0].history.push({date:'2030-01-01',dy1:5.5});
+  old.funds[0].lastSuccessAt='2030-01-01T00:00:00Z';
   const migrated=await readSnapshot({get:async()=>({json:async()=>old})},seed);
   assert.equal(migrated.funds[0].indexHub.history.length,seed.funds[0].indexHub.history.length);
-  assert.equal(migrated.funds[0].history.at(-1).date,'2026-12-02');
+  assert.equal(migrated.funds[0].history.at(-1).date,'2030-01-01');
 });
 test('an older deployment seed cannot overwrite newer live Index Hub values',()=>{
   const live=structuredClone(seed);const hub=live.funds[0].indexHub;
@@ -68,6 +68,9 @@ test('backfilled series have complete metrics, real coverage and independent per
 });
 
 test('a fresh verified snapshot clears older failed attempts without forcing another update',async()=>{
+  const fresh=structuredClone(seed),at='2030-01-01T00:00:00Z';
+  fresh.lastAttemptAt=fresh.generatedAt=at;
+  for(const f of fresh.funds){f.lastAttemptAt=f.lastSuccessAt=f.factsheetLastSuccessAt=at;f.status=f.factsheetStatus='ok';f.errors=[];f.indexHub.lastAttemptAt=f.indexHub.lastSuccessAt=at;f.indexHub.status='ok';f.indexHub.error=null;if(f.distributions)f.distributions.lastAttemptAt=f.distributions.lastSuccessAt=at;}
   const failed=structuredClone(seed);
   failed.lastAttemptAt='2026-12-02T06:00:00Z';
   for(const f of failed.funds){
@@ -77,7 +80,7 @@ test('a fresh verified snapshot clears older failed attempts without forcing ano
     f.indexHub.lastSuccessAt=f.indexHub.lastAttemptAt='2026-12-02T06:00:00Z';
     f.indexHub.status='stale';f.indexHub.error='old failure';
   }
-  const data=await readSnapshot({get:async()=>({json:async()=>failed})},seed);
+  const data=await readSnapshot({get:async()=>({json:async()=>failed})},fresh);
   for(const f of data.funds){assert.equal(f.status,'ok');assert.equal(f.factsheetStatus,'ok');assert.equal(f.indexHub.status,'ok');assert.deepEqual(f.errors,[]);}
-  assert.equal(needsRefresh(data,Date.parse(seed.generatedAt)+600000),false);
+  assert.equal(needsRefresh(data,Date.parse(at)+600000),false);
 });

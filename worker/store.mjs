@@ -2,7 +2,7 @@ export const STORAGE_KEY='valuations-v1.json';
 export const ONE_DAY=24*60*60*1000;
 export function needsRefresh(data, now=Date.now()) {
   if(data.lastAttemptAt && now-Date.parse(data.lastAttemptAt)<5*60*1000) return false;
-  return data.funds.some(fund=>[fund.lastSuccessAt,fund.factsheetLastSuccessAt,...(fund.indexHub?[fund.indexHub.lastSuccessAt]:[])].some(value=>!Number.isFinite(Date.parse(value))||now-Date.parse(value)>ONE_DAY));
+  return data.funds.some(fund=>[fund.lastSuccessAt,fund.factsheetLastSuccessAt,...(fund.indexHub?[fund.indexHub.lastSuccessAt]:[]),...(fund.distributions?[fund.distributions.lastSuccessAt]:[])].some(value=>!Number.isFinite(Date.parse(value))||now-Date.parse(value)>ONE_DAY));
 }
 export async function readSnapshot(bucket, fallback) {
   if(!bucket) throw new Error('数据存储暂不可用');
@@ -24,6 +24,12 @@ export function mergeSnapshots(current, incoming) {
     const monthly=monthlyNewer?fund:previous;
     result.factsheet=monthly.factsheet;
     result.factsheetLastSuccessAt=monthly.factsheetLastSuccessAt;
+    const oldDiv=previous.distributions,newDiv=fund.distributions;
+    if(oldDiv||newDiv) {
+      const latest=timestamp(newDiv?.lastAttemptAt)>=timestamp(oldDiv?.lastAttemptAt)?newDiv:oldDiv;
+      const success=timestamp(newDiv?.lastSuccessAt)>=timestamp(oldDiv?.lastSuccessAt)?newDiv:oldDiv;
+      result.distributions={...success,status:latest.status,error:latest.error,lastAttemptAt:latest.lastAttemptAt};
+    }
     const a=previous.indexHub,b=fund.indexHub;
     if(a||b) {
       const latest=timestamp(b?.lastAttemptAt)>=timestamp(a?.lastAttemptAt)?b:a;

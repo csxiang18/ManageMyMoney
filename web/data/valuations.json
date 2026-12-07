@@ -28,7 +28,7 @@
         },
         {
           "date": "2026-11-05",
-          "pe1": 11.0,
+          "pe1": 11,
           "pe2": 8.79,
           "dy1": 5.45,
           "dy2": 6.19
@@ -42,7 +42,7 @@
         },
         {
           "date": "2026-11-09",
-          "pe1": 11.0,
+          "pe1": 11,
           "pe2": 8.76,
           "dy1": 5.33,
           "dy2": 6.19
@@ -15029,7 +15029,228 @@
         "error": null
       },
       "status": "ok",
-      "factsheetStatus": "ok"
+      "factsheetStatus": "ok",
+      "distributions": {
+        "source": "易方达指数直通车",
+        "sourceUrl": "https://www.etf.com.cn",
+        "status": "ok",
+        "error": null,
+        "lastAttemptAt": "2026-12-04T09:47:26.481Z",
+        "lastSuccessAt": "2026-12-04T09:47:26.481Z",
+        "asOf": "2026-12-04",
+        "establishedAt": "2024-04-24",
+        "complete": true,
+        "priceStart": "2025-07-23",
+        "price": {
+          "date": "2026-12-04",
+          "close": 1.152
+        },
+        "records": [
+          {
+            "recordDate": "2024-07-23",
+            "baseDate": "2024-07-12",
+            "payDate": "2024-07-29",
+            "cash": 0.005,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2024-08-26",
+            "baseDate": "2024-08-15",
+            "payDate": "2024-08-30",
+            "cash": 0.004,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2024-09-24",
+            "baseDate": "2024-09-11",
+            "payDate": "2024-09-30",
+            "cash": 0.004,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2024-10-24",
+            "baseDate": "2024-10-15",
+            "payDate": "2024-10-30",
+            "cash": 0.004,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2024-11-25",
+            "baseDate": "2024-11-14",
+            "payDate": "2024-11-29",
+            "cash": 0.004,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2024-12-24",
+            "baseDate": "2024-12-13",
+            "payDate": "2024-12-30",
+            "cash": 0.004,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-01-21",
+            "baseDate": "2025-01-10",
+            "payDate": "2025-01-27",
+            "cash": 0.001,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-02-24",
+            "baseDate": "2025-02-13",
+            "payDate": "2025-02-28",
+            "cash": 0.001,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-03-25",
+            "baseDate": "2025-03-14",
+            "payDate": "2025-03-31",
+            "cash": 0.001,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-04-24",
+            "baseDate": "2025-04-15",
+            "payDate": "2025-04-30",
+            "cash": 0.001,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-05-26",
+            "baseDate": "2025-05-15",
+            "payDate": "2025-05-30",
+            "cash": 0.001,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-06-24",
+            "baseDate": "2025-06-13",
+            "payDate": "2025-06-30",
+            "cash": 0.006,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-07-25",
+            "baseDate": "2025-07-16",
+            "payDate": "2025-07-31",
+            "cash": 0.006,
+            "recordClose": 1.311
+          },
+          {
+            "recordDate": "2025-08-25",
+            "baseDate": "2025-08-14",
+            "payDate": "2025-08-29",
+            "cash": 0.006,
+            "recordClose": 1.301
+          },
+          {
+            "recordDate": "2025-09-23",
+            "baseDate": "2025-09-12",
+            "payDate": "2025-09-29",
+            "cash": 0.006,
+            "recordClose": 1.245
+          },
+          {
+            "recordDate": "2025-10-27",
+            "baseDate": "2025-10-16",
+            "payDate": "2025-10-31",
+            "cash": 0.006,
+            "recordClose": 1.299
+          },
+          {
+            "recordDate": "2025-11-24",
+            "baseDate": "2025-11-13",
+            "payDate": "2025-11-28",
+            "cash": 0.006,
+            "recordClose": 1.287
+          },
+          {
+            "recordDate": "2025-12-25",
+            "baseDate": "2025-12-16",
+            "payDate": "2025-12-31",
+            "cash": 0.006,
+            "recordClose": 1.242
+          },
+          {
+            "recordDate": "2026-01-26",
+            "baseDate": "2026-01-15",
+            "payDate": "2026-01-30",
+            "cash": 0.003,
+            "recordClose": 1.218
+          },
+          {
+            "recordDate": "2026-02-13",
+            "baseDate": "2026-02-04",
+            "payDate": "2026-02-27",
+            "cash": 0.002,
+            "recordClose": 1.272
+          },
+          {
+            "recordDate": "2026-03-24",
+            "baseDate": "2026-03-13",
+            "payDate": "2026-03-30",
+            "cash": 0.001,
+            "recordClose": 1.261
+          },
+          {
+            "recordDate": "2026-04-24",
+            "baseDate": "2026-04-15",
+            "payDate": "2026-04-30",
+            "cash": 0.0003,
+            "recordClose": 1.28
+          },
+          {
+            "recordDate": "2026-05-25",
+            "baseDate": "2026-05-14",
+            "payDate": "2026-05-29",
+            "cash": 0.001,
+            "recordClose": 1.247
+          },
+          {
+            "recordDate": "2026-06-23",
+            "baseDate": "2026-06-11",
+            "payDate": "2026-06-29",
+            "cash": 0.003,
+            "recordClose": 1.158
+          },
+          {
+            "recordDate": "2026-07-27",
+            "baseDate": "2026-07-16",
+            "payDate": "2026-07-31",
+            "cash": 0.004,
+            "recordClose": 1.241
+          },
+          {
+            "recordDate": "2026-08-25",
+            "baseDate": "2026-08-14",
+            "payDate": "2026-08-31",
+            "cash": 0.004,
+            "recordClose": 1.269
+          },
+          {
+            "recordDate": "2026-09-22",
+            "baseDate": "2026-09-11",
+            "payDate": "2026-09-29",
+            "cash": 0.004,
+            "recordClose": 1.219
+          },
+          {
+            "recordDate": "2026-10-26",
+            "baseDate": "2026-10-15",
+            "payDate": "2026-10-30",
+            "cash": 0.004,
+            "recordClose": 1.181
+          },
+          {
+            "recordDate": "2026-11-24",
+            "baseDate": "2026-11-13",
+            "payDate": "2026-11-30",
+            "cash": 0.004,
+            "recordClose": 1.157
+          }
+        ]
+      }
     },
     {
       "etf": "159307",
@@ -15128,7 +15349,7 @@
         {
           "date": "2026-11-19",
           "pe1": 9.46,
-          "pe2": 10.0,
+          "pe2": 10,
           "dy1": 4.46,
           "dy2": 4.8
         },
@@ -29098,7 +29319,88 @@
         "error": null
       },
       "status": "ok",
-      "factsheetStatus": "ok"
+      "factsheetStatus": "ok",
+      "distributions": {
+        "source": "易方达指数直通车",
+        "sourceUrl": "https://www.etf.com.cn",
+        "status": "ok",
+        "error": null,
+        "lastAttemptAt": "2026-12-04T09:47:26.481Z",
+        "lastSuccessAt": "2026-12-04T09:47:26.481Z",
+        "asOf": "2026-12-04",
+        "establishedAt": "2024-04-16",
+        "complete": true,
+        "priceStart": "2025-07-23",
+        "price": {
+          "date": "2026-12-04",
+          "close": 1.059
+        },
+        "records": [
+          {
+            "recordDate": "2024-09-18",
+            "baseDate": "2024-08-30",
+            "payDate": "2024-09-23",
+            "cash": 0.014,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2024-12-17",
+            "baseDate": "2024-11-29",
+            "payDate": "2024-12-20",
+            "cash": 0.012,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-03-17",
+            "baseDate": "2025-02-28",
+            "payDate": "2025-03-20",
+            "cash": 0.012,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-06-19",
+            "baseDate": "2025-05-30",
+            "payDate": "2025-06-24",
+            "cash": 0.0126,
+            "recordClose": null
+          },
+          {
+            "recordDate": "2025-09-15",
+            "baseDate": "2025-08-29",
+            "payDate": "2025-09-18",
+            "cash": 0.013,
+            "recordClose": 1.082
+          },
+          {
+            "recordDate": "2025-12-12",
+            "baseDate": "2025-11-28",
+            "payDate": "2025-12-17",
+            "cash": 0.0119,
+            "recordClose": 1.078
+          },
+          {
+            "recordDate": "2026-03-12",
+            "baseDate": "2026-02-27",
+            "payDate": "2026-03-17",
+            "cash": 0.0131,
+            "recordClose": 1.109
+          },
+          {
+            "recordDate": "2026-06-11",
+            "baseDate": "2026-05-29",
+            "payDate": "2026-06-16",
+            "cash": 0.0126,
+            "recordClose": 1.037
+          },
+          {
+            "recordDate": "2026-09-11",
+            "baseDate": "2026-08-31",
+            "payDate": "2026-09-16",
+            "cash": 0.011,
+            "recordClose": 1.024
+          }
+        ]
+      }
     }
   ]
 }

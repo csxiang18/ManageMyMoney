@@ -17,6 +17,7 @@
     <nav aria-label="主导航">
       <a class="nav-item active" href="#overview"><span aria-hidden="true">◫</span>指数估值</a>
       <a class="nav-item" href="#history"><span aria-hidden="true">⌁</span>历史走势</a>
+      <a class="nav-item" href="#dividends"><span aria-hidden="true">¥</span>基金分红</a>
       <a class="nav-item" href="#methodology"><span aria-hidden="true">≡</span>数据与方法</a>
     </nav>
     <div class="watchlist"><p class="nav-caption">当前关注 · 2</p><a href="#history" data-select="513820"><i class="fund-dot hk"></i>港股红利 <b>513820</b></a><a href="#history" data-select="159307"><i class="fund-dot cn"></i>红利低波100 <b>159307</b></a></div>
@@ -36,6 +37,14 @@
       <div class="table-scroll"><table class="valuation-table"><thead><tr><th>指数 / 关联 ETF</th><th>主指标</th><th>当前股息率</th><th class="water-column">历史估值水位</th><th>估值判断</th><th>PE</th><th>PB</th></tr></thead><tbody id="valuation-rows"></tbody></table></div>
       <div class="table-foot"><div class="legend"><span><i class="low"></i>低估 ≤20%</span><span><i class="fair-low"></i>合理偏低 20–50%</span><span><i class="fair-high"></i>合理偏高 50–80%</span><span><i class="high"></i>高估 ≥80%</span></div><span>分位窗口：最近 10 年内的可用数据</span></div>
       <div id="coverage-note" class="coverage-note"></div>
+    </section>
+    <section id="dividends" class="panel dividend-panel">
+      <div class="section-heading"><div><p class="eyebrow">ETF CASH DISTRIBUTIONS</p><h2>基金实际分了多少红？</h2><p>查看每次现金派息，以及按基金价格计算的分红率。</p></div><span class="status-pill">与指数股息率分开观察</span></div>
+      <div id="dividend-cards" class="dividend-cards"></div>
+      <div class="dividend-toolbar"><div class="segmented" role="group" aria-label="选择分红基金"><button data-dividend-etf="513820" aria-pressed="true">513820 <span>港股红利</span></button><button data-dividend-etf="159307" aria-pressed="false">159307 <span>红利低波100</span></button></div><label class="compact-control">分红年份<select id="dividend-year" aria-label="分红年份"><option value="all">全部年份</option></select></label></div>
+      <p id="dividend-frequency" class="dividend-frequency"></p>
+      <div class="table-scroll dividend-table-wrap"><table class="valuation-table dividend-table"><caption id="dividend-caption">历次现金分红明细</caption><thead><tr><th>权益登记日</th><th>红利发放日</th><th>每份派息（元）</th><th>每 10 份派息（元）</th><th>登记日收盘价（元）</th><th>单次分红率</th></tr></thead><tbody id="dividend-rows"></tbody></table></div>
+      <div class="dividend-method"><p><b>单次分红率</b> = 每份派息 ÷ 权益登记日未复权收盘价。它是一次分红的比例，未年化。</p><p><b>近 12 个月现金分红率（TTM）</b> = 截至所示收盘日、过去 12 个月已发放的每份红利合计 ÷ 该日未复权收盘价。不用单月分红乘以 12 预测未来。</p><p id="dividend-coverage"></p><p>分红会相应减少基金净值，不是额外收益；以上分红率不含价格涨跌，不等于总回报。未来分红频率及金额可能变化。</p><p id="dividend-updated"></p><a href="https://www.etf.com.cn" target="_blank" rel="noreferrer">数据来源：易方达指数直通车</a></div>
     </section>
     <section id="history" class="panel history-panel">
       <div class="section-heading"><div><h2>把当下，放回历史里看</h2><p id="chart-description">查看已积累的真实估值走势</p></div><div class="segmented" id="fund-tabs" role="group" aria-label="选择 ETF"><button data-etf="513820" aria-pressed="true">513820 <span>港股红利</span></button><button data-etf="159307" aria-pressed="false">159307 <span>红利低波100</span></button></div></div>
