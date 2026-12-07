@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T21:07:37.123336+00:00",
+  "generatedAt": "2026-12-07T06:35:10.980199+00:00",
   "funds": [
     {
       "etf": "513820",
@@ -42,7 +42,7 @@
         },
         {
           "date": "2026-11-09",
-          "pe1": 11,
+          "pe1": 11.0,
           "pe2": 8.76,
           "dy1": 5.33,
           "dy2": 6.19
@@ -187,10 +187,10 @@
         "pb": null,
         "dy": 6.5
       },
-      "lastSuccessAt": "2026-12-04T21:07:30.473792+00:00",
+      "lastSuccessAt": "2026-12-07T06:35:07.210354+00:00",
       "errors": [],
-      "lastAttemptAt": "2026-12-04T21:07:30.473792+00:00",
-      "factsheetLastSuccessAt": "2026-12-04T21:07:30.473792+00:00",
+      "lastAttemptAt": "2026-12-07T06:35:07.210354+00:00",
+      "factsheetLastSuccessAt": "2026-12-07T06:35:07.210354+00:00",
       "indexHub": {
         "seriesId": "efunds-index-hub-v3",
         "source": "易方达指数直通车",
@@ -15028,8 +15028,6 @@
         ],
         "error": null
       },
-      "status": "ok",
-      "factsheetStatus": "ok",
       "distributions": {
         "source": "易方达指数直通车",
         "sourceUrl": "https://www.etf.com.cn",
@@ -15250,7 +15248,9 @@
             "recordClose": 1.157
           }
         ]
-      }
+      },
+      "status": "ok",
+      "factsheetStatus": "ok"
     },
     {
       "etf": "159307",
@@ -15349,7 +15349,7 @@
         {
           "date": "2026-11-19",
           "pe1": 9.46,
-          "pe2": 10,
+          "pe2": 10.0,
           "dy1": 4.46,
           "dy2": 4.8
         },
@@ -15437,10 +15437,10 @@
         "pb": 0.79,
         "dy": 4.9
       },
-      "lastSuccessAt": "2026-12-04T21:07:30.474590+00:00",
+      "lastSuccessAt": "2026-12-07T06:35:07.210922+00:00",
       "errors": [],
-      "lastAttemptAt": "2026-12-04T21:07:30.474590+00:00",
-      "factsheetLastSuccessAt": "2026-12-04T21:07:30.474590+00:00",
+      "lastAttemptAt": "2026-12-07T06:35:07.210922+00:00",
+      "factsheetLastSuccessAt": "2026-12-07T06:35:07.210922+00:00",
       "indexHub": {
         "seriesId": "efunds-index-hub-v3",
         "source": "易方达指数直通车",
@@ -29318,8 +29318,6 @@
         ],
         "error": null
       },
-      "status": "ok",
-      "factsheetStatus": "ok",
       "distributions": {
         "source": "易方达指数直通车",
         "sourceUrl": "https://www.etf.com.cn",
@@ -29400,7 +29398,9 @@
             "recordClose": 1.024
           }
         ]
-      }
+      },
+      "status": "ok",
+      "factsheetStatus": "ok"
     }
   ]
 }
