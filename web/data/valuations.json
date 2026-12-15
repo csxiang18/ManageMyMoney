@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T06:04:32.226993+00:00",
+  "generatedAt": "2026-12-15T10:18:26.086938+00:00",
   "funds": [
     {
       "etf": "513820",
@@ -214,6 +214,13 @@
           "pe2": 8.27,
           "dy1": 5.66,
           "dy2": 6.56
+        },
+        {
+          "date": "2026-12-14",
+          "pe1": 8.23,
+          "pe2": 8.26,
+          "dy1": 6.08,
+          "dy2": 6.95
         }
       ],
       "factsheet": {
@@ -222,10 +229,10 @@
         "pb": null,
         "dy": 6.5
       },
-      "lastSuccessAt": "2026-12-12T06:04:28.952434+00:00",
+      "lastSuccessAt": "2026-12-15T10:17:05.089588+00:00",
       "errors": [],
-      "lastAttemptAt": "2026-12-12T06:04:28.952434+00:00",
-      "factsheetLastSuccessAt": "2026-12-12T06:04:28.952434+00:00",
+      "lastAttemptAt": "2026-12-15T10:17:05.089588+00:00",
+      "factsheetLastSuccessAt": "2026-12-15T10:17:05.089588+00:00",
       "indexHub": {
         "seriesId": "efunds-index-hub-v3",
         "source": "易方达指数直通车",
@@ -15499,6 +15506,13 @@
           "pe2": 10.06,
           "dy1": 4.47,
           "dy2": 4.77
+        },
+        {
+          "date": "2026-12-14",
+          "pe1": 8.6,
+          "pe2": 9.65,
+          "dy1": 4.71,
+          "dy2": 4.78
         }
       ],
       "factsheet": {
@@ -15507,9 +15521,11 @@
         "pb": 0.79,
         "dy": 4.9
       },
-      "lastSuccessAt": "2026-12-12T06:04:28.953055+00:00",
-      "errors": [],
-      "lastAttemptAt": "2026-12-12T06:04:28.953055+00:00",
+      "lastSuccessAt": "2026-12-15T10:17:05.090189+00:00",
+      "errors": [
+        "月度数据更新失败：TimeoutError: The read operation timed out"
+      ],
+      "lastAttemptAt": "2026-12-15T10:17:05.090189+00:00",
       "factsheetLastSuccessAt": "2026-12-12T06:04:28.953055+00:00",
       "indexHub": {
         "seriesId": "efunds-index-hub-v3",
@@ -29470,7 +29486,7 @@
         ]
       },
       "status": "ok",
-      "factsheetStatus": "ok"
+      "factsheetStatus": "stale"
     }
   ]
 }
