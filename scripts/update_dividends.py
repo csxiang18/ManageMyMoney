@@ -1,6 +1,6 @@
 """Fetch full distribution history using the installed official ETF skill client."""
 import argparse
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -28,6 +28,12 @@ def main():
                 ('dividends', 'POST', 'etf/dividends', {'fundCodes':['513820','159307'], 'endDate':end.isoformat()}),
             ] + [(f'price-{code}', 'POST', 'quote/etf/kline', {'symbol':code,'candlePeriod':'DAY','dateRange':f'{begin:%Y%m%d}~{end:%Y%m%d}','candleModel':'ORIGINAL','needFillKLine':0}) for code in ['513820','159307']]
             for name, method, path, params in calls:
+                if name == 'dividends':
+                    # Include the latest announced registration, keeping prices bounded by today.
+                    details = json.loads((cache/'detail.json').read_text())['data']['data']
+                    dates = [date.fromisoformat(row['currBonusDt']) for row in details
+                             if row['trdCode'] in params['fundCodes'] and row.get('currBonusDt')]
+                    params['endDate'] = max([end, *dates]).isoformat()
                 result = subprocess.run([sys.executable,str(args.client),'--method',method,'--path','/skill/v3/'+path,'--query' if method=='GET' else '--body',json.dumps(params),'--compact','--output',str(cache/(name+'.json'))],env=env,capture_output=True,text=True)
                 if result.returncode:
                     raise RuntimeError(f'{name}: official client failed; check local authorization and connectivity')

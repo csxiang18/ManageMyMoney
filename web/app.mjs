@@ -1,5 +1,6 @@
 import { finite, format, escapeHtml as e, windowRows, valuation } from './lib.mjs';
 import { dividendSummary, monthlyRecord, payoutRate } from './dividends.mjs';
+import { browserSnapshot, snapshotTime } from './cache.mjs';
 
 const $ = selector => document.querySelector(selector);
 let data;
@@ -53,23 +54,47 @@ async function load() {
   busy = true;
   $('#data-status').textContent = '正在检查更新日期…';
   $('#load-error').hidden = true;
-  if (!data) {
-    try { data = validate(await request('./data/valuations.json')); render(); } catch { /* The API remains authoritative. */ }
-  }
+  // Use the last verified response while the server checks for updates.
+  // A blocked storage request must not prevent a network-only load.
+  const cached = data ? Promise.resolve() : Promise.race([
+    browserSnapshot(validate).catch(()=>undefined),
+    new Promise(resolve=>setTimeout(resolve,1000))
+  ]).then(saved=>{
+    if (saved && !data) {
+      data = saved;
+      render();
+      $('#data-status').textContent = '已显示上次保存的数据，正在核对线上记录…';
+    }
+  });
   try {
-    const result = await request('./api/valuations');
-    data = validate(result.data);
+    const [result] = await Promise.all([request('./api/valuations'),cached]);
+    const incoming = validate(result.data);
+    if (data && snapshotTime(data)>snapshotTime(incoming)) {
+      $('#data-status').textContent = '线上记录较早，已保留较新的本地数据';
+      return;
+    }
+    data = incoming;
     render();
+    browserSnapshot(validate,incoming).catch(()=>{ /* R2 remains authoritative. */ });
     $('#data-status').textContent = result.message || (result.ok ? '数据已就绪 · 超过 24 小时自动更新' : '部分数据更新失败 · 已保留最后有效数据');
     if (!result.ok) {
       $('#load-error').textContent = data.funds.flatMap(fund => [...(fund.errors ?? []), ...(fund.indexHub?.error ? [fund.indexHub.error] : []), ...(fund.distributions?.error ? [fund.distributions.error] : [])].map(error => `${fund.etf}：${error}`)).join(' ');
       $('#load-error').hidden = false;
     }
   } catch (error) {
+    await cached;
+    let fallback = false;
+    if (!data) {
+      try {
+        const backup = validate(await request('./data/valuations.json'));
+        if (!data) { data = backup; fallback = true; }
+      } catch { /* No backup is available. */ }
+    }
     if (data) render();
     else $('#fund-cards').innerHTML = '';
-    $('#data-status').textContent = '更新失败 · 原有数据未更改';
-    $('#load-error').textContent = `${error.message} 数据过期时会自动重试，也可重新打开页面检查。`;
+    $('#data-status').textContent = fallback ? '线上读取失败 · 正在显示发布时的备份' :
+      data ? '线上读取失败 · 已保留上次数据' : '暂时无法读取数据';
+    $('#load-error').textContent = error.message;
     $('#load-error').hidden = false;
   } finally {
     busy = false;
@@ -102,8 +127,10 @@ function water(v) {
 
 function render() {
   const times = data.funds.flatMap(fund => successTimes(fund)).map(value => Date.parse(value || '')).filter(Number.isFinite);
-  const date = times.length ? new Date(Math.min(...times)).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai', hour12:false}) : '尚未更新';
-  $('#data-time').textContent = `最近成功更新 ${date}（北京时间）`;
+  const latest = Math.max(...times);
+  const checked = Number.isFinite(latest) ? new Date(latest).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : '尚未更新';
+  const partial = data.funds.some(f=>[f.status,f.factsheetStatus,f.indexHub?.status,f.distributions?.status].some(status=>status!=='ok'));
+  $('#data-time').textContent = `${partial?'最近部分更新':'最近成功更新'} ${checked}（北京时间）`;
   $('#fund-cards').innerHTML = data.funds.map(fund => {
     const row = historyFor(fund).at(-1) ?? {};
     const fact = basis === 'h' ? {pb:row.pbh,date:row.date} : fund.factsheet;
@@ -143,10 +170,16 @@ function renderDividends() {
   const text=frequency.first?(frequency.consecutive?`${frequency.first} 至 ${frequency.last}，连续 ${frequency.months} 个月有现金分红。`:`首次发放 ${frequency.first}，最近发放 ${frequency.last}；期间并非每月分红。`):'暂无已发放的分红记录。';
   $('#dividend-frequency').textContent=`${fund.etf} 成立于 ${d.establishedAt}。${text}按红利发放月份统计，当前未结束的月份不判定为漏分红。`;
   const rows=d.records.filter(r=>dividendYear==='all'||r.recordDate.startsWith(dividendYear)).slice().reverse();
-  $('#dividend-caption').textContent=`${fund.shortName} ${fund.etf} · ${rows.length} 次分红（按权益登记日筛选）`;
-  $('#dividend-rows').innerHTML=rows.map(row=>`<tr><td>${e(row.recordDate)}<small>基准日 ${e(row.baseDate)}</small></td><td>${e(row.payDate??'尚未提供')}${row.payDate>d.asOf?'<small>尚未发放</small>':''}</td><td>${money(row.cash)}</td><td>${money(row.cash*10)}</td><td>${money(row.recordClose,3)}${row.recordClose===null?'<small>该日价格暂缺</small>':''}</td><td><b>${format(payoutRate(row),'%')}</b><small>单次 · 未年化</small></td></tr>`).join('')||'<tr><td colspan="6">该年份暂无分红记录</td></tr>';
-  const missing=d.records.filter(r=>r.recordClose===null).length;
-  $('#dividend-coverage').textContent=`已收录 ${d.records.length} 次分红。日行情接口最多返回最近 500 天；${missing?`${missing} 次较早或缺少登记日行情的分红，仅展示金额，分红率留空，不用今天的价格代替历史价格。`:'全部记录均有登记日价格。'}已取得的历史登记日价格会持续保留。`;
+  const paidCount=rows.filter(row=>row.payDate&&row.payDate<=d.asOf).length;
+  $('#dividend-caption').textContent=`${fund.shortName} ${fund.etf} · 共 ${rows.length} 条分红记录，已发放 ${paidCount} 次（按权益登记日筛选）`;
+  $('#dividend-rows').innerHTML=rows.map(row=>{
+    const upcoming=row.recordDate>d.asOf;
+    const waitingForClose=!upcoming&&row.recordDate>d.price.date;
+    const priceNote=upcoming?'待登记':waitingForClose?'待收盘':row.recordClose===null?'该日价格暂缺':'';
+    return `<tr><td>${e(row.recordDate)}<small>基准日 ${e(row.baseDate)}</small></td><td>${e(row.payDate??'尚未提供')}${row.payDate>d.asOf?'<small>待发放</small>':''}</td><td>${money(row.cash)}</td><td>${money(row.cash*10)}</td><td>${money(row.recordClose,3)}${priceNote?`<small>${priceNote}</small>`:''}</td><td><b>${format(payoutRate(row),'%')}</b><small>${upcoming||waitingForClose?'登记日收盘后计算':'单次 · 未年化'}</small></td></tr>`;
+  }).join('')||'<tr><td colspan="6">该年份暂无分红记录</td></tr>';
+  const missing=d.records.filter(r=>r.recordDate<=d.price.date&&r.recordClose===null).length;
+  $('#dividend-coverage').textContent=`已公告但未发放的分红不计入已发放金额或近 12 个月分红率。${missing?`有 ${missing} 条历史记录缺少登记日收盘价，仅展示派息金额。`:''}`;
   $('#dividend-updated').textContent=`分红核验截止 ${d.asOf}；最近成功更新 ${new Date(d.lastSuccessAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}（北京时间）。`;
 }
 
@@ -220,4 +253,5 @@ function checkAge() {
 }
 setInterval(checkAge, 60000);
 document.addEventListener('visibilitychange', checkAge);
+window.addEventListener('pageshow', event => { if (event.persisted) load(); });
 await load();

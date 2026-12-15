@@ -75,3 +75,41 @@ test('runtime batches shared calls and preserves verified prices as the daily wi
   assert.equal(requests.length,3);assert.equal(result[0].distributions.status,'ok');assert.equal(result[0].distributions.records[0].recordClose,1.2);
   const kline=JSON.parse(requests.at(-1).options.body);assert.equal(kline.candleModel,'ORIGINAL');assert.equal(kline.dateRange,'20250723~20261204');
 });
+
+test('announced registration extends the dividend query, never the price range or paid income',async()=>{
+  const code='159307';
+  const details=envelope({data:[{trdCode:code,establishDt:'2024-04-16',currBonusDt:'2026-12-16',accBonusCount:2,unitAccBonus:.0227}]});
+  const past={trdCode:code,eqyRecordDt:'2026-09-11',dvdBenDt:'2026-08-31',payDt:'2026-09-16',cashDvdPerShTax:.011};
+  const announced={trdCode:code,eqyRecordDt:'2026-12-16',dvdBenDt:'2026-11-30',payDt:'2026-12-21',cashDvdPerShTax:.0117};
+  const days=['2026-12-15','2026-12-16','2026-12-21'];
+  for(const day of days){
+    const fetcher=async(url,options)=>{
+      const query=options.body&&JSON.parse(options.body);
+      let response=details;
+      if(url.pathname.endsWith('/dividends')){
+        response=envelope({data:[past,announced].filter(row=>row.eqyRecordDt<=query.endDate)});
+      }else if(url.pathname.endsWith('/kline')){
+        const end=query.dateRange.split('~')[1];
+        const quotes=days.map(d=>Number(d.replaceAll('-',''))).filter(n=>n<=Number(end)).map(n=>[n,1.1]);
+        response=envelope({candle:['date','close_px'],[code]:quotes});
+      }
+      return {ok:true,status:200,json:async()=>response};
+    };
+    const [fund]=await updateDistributions([{etf:code}],'key',{now:Date.parse(day+'T09:00:00Z'),fetcher});
+    const d=fund.distributions,s=dividendSummary(d);
+    assert.equal(d.status,'ok');
+    assert.equal(d.price.date,day);
+    assert.equal(d.records.length,2);
+    assert.equal(d.records.at(-1).recordClose,day<'2026-12-16'?null:1.1);
+    assert.equal(s.paid.length,day<'2026-12-21'?1:2);
+    assert.ok(Math.abs(s.ttmCash-(day<'2026-12-21' ? .011 : .0227))<1e-9);
+    assert.equal(monthlyRecord(d).last,day<'2026-12-21'?'2026-09':'2026-12');
+  }
+  const rows=envelope({data:[past,announced]});
+  const before={now:Date.parse('2026-12-15T08:00:00Z')};
+  const mismatched=structuredClone(details);
+  mismatched.data.data[0].currBonusDt='2026-12-17';
+  assert.throws(()=>parseDistributions(rows,mismatched,code,prices,before),/日期/);
+  const truncated=envelope({data:[announced]});
+  assert.throws(()=>parseDistributions(truncated,details,code,prices,before),/累计/);
+});

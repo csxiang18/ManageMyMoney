@@ -22,12 +22,17 @@ async function refresh(env) {
   try {return await pending;}finally{pending=null;}
 }
 export default {
-  async fetch(request,env) {
+  async fetch(request,env,ctx) {
     const path=new URL(request.url).pathname;
     try {
       if(path==='/api/valuations'&&request.method==='GET') {
         const data=await readSnapshot(env.BUCKET,seed);
-        if(needsRefresh(data))return json(await refresh(env));
+        if(needsRefresh(data)) {
+          const update=refresh(env);
+          // Let R2 finish saving even if the visitor leaves during the upstream requests.
+          ctx?.waitUntil(update);
+          return json(await update);
+        }
         return json({data,updated:false,ok:data.funds.every(fund=>fund.status==='ok'&&fund.factsheetStatus==='ok'&&fund.indexHub?.status==='ok'&&fund.distributions?.status==='ok')});
       }
       if(path==='/api/refresh'&&request.method==='POST') {

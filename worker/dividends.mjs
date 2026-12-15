@@ -22,6 +22,12 @@ export function parsePrices(body,code,begin,end) {
     seen.add(date);return {date,close};
   }).sort((a,b)=>a.date.localeCompare(b.date));
 }
+// The provider includes announced dividends in the cumulative total before registration.
+export function dividendEndDate(detailBody,codes,today) {
+  const details=check(detailBody)?.data;
+  if(!Array.isArray(details))throw new Error('基金详情缺失');
+  return details.reduce((end,detail)=>codes.includes(detail.trdCode)&&validDate(detail.currBonusDt)&&detail.currBonusDt>end?detail.currBonusDt:end,today);
+}
 export function parseDistributions(dividendBody,detailBody,code,prices,{now=Date.now(),priceStart}={}) {
   const all=check(dividendBody)?.data,details=check(detailBody)?.data;
   if(!Array.isArray(all)||!Array.isArray(details))throw new Error('分红结构异常');
@@ -33,7 +39,10 @@ export function parseDistributions(dividendBody,detailBody,code,prices,{now=Date
   const seen=new Set(),byDate=new Map(available.map(p=>[p.date,p.close]));
   const records=all.filter(r=>r.trdCode===code).map(raw=>{
     const recordDate=raw.eqyRecordDt,baseDate=raw.dvdBenDt,payDate=raw.payDt||null,cash=raw.cashDvdPerShTax;
-    if(!validDate(recordDate)||recordDate<detail.establishDt||recordDate>asOf||!validDate(baseDate)||baseDate>recordDate||!positive(cash)||(payDate&&(!validDate(payDate)||payDate<recordDate))||seen.has(recordDate))throw new Error('分红日期或金额异常');
+    const announced=recordDate>asOf && recordDate===detail.currBonusDt;
+    if(!validDate(recordDate)||recordDate<detail.establishDt||(recordDate>asOf&&!announced)||
+       !validDate(baseDate)||baseDate>recordDate||baseDate>asOf||!positive(cash)||
+       (payDate&&(!validDate(payDate)||payDate<recordDate))||seen.has(recordDate))throw new Error('分红日期或金额异常');
     seen.add(recordDate);
     return {recordDate,baseDate,payDate,cash,recordClose:byDate.get(recordDate)??null};
   }).sort((a,b)=>a.recordDate.localeCompare(b.recordDate));
@@ -52,10 +61,9 @@ export async function updateDistributions(funds,key,{fetcher=fetch,now=Date.now(
   try {
     if(!key)throw new SourceError('MISSING_KEY');
     const end=day(now+8*3600000),begin=day(Date.parse(end)-499*DAY),codes=funds.map(f=>f.etf);
-    const [dividends,details]=await Promise.all([
-      request('etf/dividends',key,{body:{fundCodes:codes,endDate:end},fetcher}),
-      request('etf/detail',key,{query:{fundCodes:codes.join(',')},fetcher})
-    ]);
+    const details=await request('etf/detail',key,{query:{fundCodes:codes.join(',')},fetcher});
+    const endDate=dividendEndDate(details,codes,end);
+    const dividends=await request('etf/dividends',key,{body:{fundCodes:codes,endDate},fetcher});
     return Promise.all(funds.map(async fund=>{
       try {
         const body=await request('quote/etf/kline',key,{body:{symbol:fund.etf,candlePeriod:'DAY',dateRange:`${begin.replaceAll('-','')}~${end.replaceAll('-','')}`,candleModel:'ORIGINAL',needFillKLine:0},fetcher});
