@@ -7,7 +7,8 @@ export function windowRows(history, years = 10) {
   const latest = history.at(-1).date;
   const cutoff = new Date(`${latest}T00:00:00Z`);
   cutoff.setUTCFullYear(cutoff.getUTCFullYear() - years);
-  return history.filter(row => row.date >= cutoff.toISOString().slice(0, 10));
+  const from = cutoff.toISOString().slice(0, 10);
+  return history.filter(row => row.date >= from);
 }
 
 // Mid-rank: ties occupy the middle of their rank range. DY is inverted to
@@ -32,6 +33,12 @@ export function valuation(history, metric, years = 10) {
   const score = percentile(valid.map(row => row[metric]), latest[metric], metric.startsWith('dy'));
   const band = score <= 20 ? ['低估', 'low'] : score <= 50 ? ['合理偏低', 'fair-low'] : score < 80 ? ['合理偏高', 'fair-high'] : ['高估', 'high'];
   return {...coverage, score, label: band[0], tone: band[1]};
+}
+
+export const periods = [1, 3, 5, 10];
+
+export function dividendRanks(history, basis) {
+  return periods.map(years => ({years, ...valuation(history, `dy${basis}`, years)}));
 }
 
 export function csv(data) {

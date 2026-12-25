@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { percentile, valuation, format, windowRows, csv } from '../web/lib.mjs';
+import { percentile, valuation, format, windowRows, csv, dividendRanks } from '../web/lib.mjs';
 
 test('DY higher means cheaper; PE higher means more expensive', () => {
   assert.equal(percentile([1,2,3,4,5], 5),90);
@@ -50,4 +50,18 @@ test('the four lookbacks rank DY, PE and PB within the selected calendar window'
       assert.equal(result.score, key === 'dyh' ? 100 - expected : expected);
     }
   }
+});
+
+test('the comparison shows four independent DY ranks from one source, even with short history', () => {
+  const rows = Array.from({length:800}, (_,i) => ({
+    date: new Date(Date.UTC(2023,0,i+1)).toISOString().slice(0,10),
+    dyh: i, dy1: 800-i, dy2: null
+  }));
+  const ranks = dividendRanks(rows,'h');
+  assert.deepEqual(ranks.map(v=>v.years), [1,3,5,10]);
+  assert.deepEqual(ranks.map(v=>v.count), [366,800,800,800]);
+  assert.ok(ranks.every(v => v.label === '低估'));
+  assert.ok(dividendRanks(rows,'1').every(v => v.label === '高估'));
+  assert.ok(dividendRanks(rows,'2').every(v => v.score === null && v.count === 0));
+  assert.ok(dividendRanks(rows.slice(-50),'h').every(v => v.score === null && v.count === 50));
 });

@@ -1,4 +1,4 @@
-import { finite, format, escapeHtml as e, windowRows, valuation } from './lib.mjs';
+import { finite, format, escapeHtml as e, windowRows, valuation, periods, dividendRanks } from './lib.mjs';
 import { dividendSummary, monthlyRecord, payoutRate } from './dividends.mjs';
 import { browserSnapshot, snapshotTime } from './cache.mjs';
 
@@ -8,7 +8,6 @@ let selected = '513820';
 let basis = 'h';
 let metric = 'dy';
 const periodKey = 'dividend-observatory.rankYears';
-const periods = [1, 3, 5, 10];
 let years = 10;
 try {
   const saved = Number(localStorage.getItem(periodKey));
@@ -128,8 +127,21 @@ function sparkline(fund) {
   const points = linePoints(windowRows(historyFor(fund), years), `dy${basis}`, 180, 60, 4);
   return `<svg class="sparkline" viewBox="0 0 180 60" aria-hidden="true"><path d="M0 55H180" stroke="#edf0e9" fill="none"/><polyline points="${points}" stroke="${fund.etf === '513820' ? '#b39051' : '#83a58d'}" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg>`;
 }
+function coverageText(v) {
+  return v.count ? `${v.count} 个有效样本 · ${e(v.start)} 至 ${e(v.end)}` : '暂无有效样本';
+}
+
 function water(v) {
-  return `<div class="water-wrap"><span class="water-bar ${v.score === null ? 'empty' : ''}"><i></i><i></i><i></i><i></i>${v.score === null ? '' : `<b class="marker" style="left:${v.score}%"></b>`}</span><span class="water-score">${v.score === null ? '—' : v.score.toFixed(1) + '%'}</span></div><small>${v.count} 个有效样本${v.score === null ? ' · 暂不评级' : ''}</small>`;
+  const available = v.score !== null;
+  return `<div class="water-wrap" title="${coverageText(v)}">
+    <span class="water-period">近 ${v.years} 年</span>
+    <span class="water-bar${available ? '' : ' empty'}" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+      ${available ? `<b class="marker" style="left:${v.score}%"></b>` : ''}
+    </span>
+    <span class="water-score">${available ? v.score.toFixed(1) + '%' : '—'}</span>
+    <span class="rating ${v.tone}">${v.label}</span>
+  </div>`;
 }
 
 function render() {
@@ -143,7 +155,7 @@ function render() {
 }
 
 function renderValuations() {
-  const ranks = data.funds.map(fund => valuation(historyFor(fund), `dy${basis}`, years));
+  const ranks = data.funds.map(fund => dividendRanks(historyFor(fund), basis));
   $('#fund-cards').innerHTML = data.funds.map(fund => {
     const row = historyFor(fund).at(-1) ?? {};
     const fact = basis === 'h' ? {pb:row.pbh,date:row.date} : fund.factsheet;
@@ -151,13 +163,18 @@ function renderValuations() {
   }).join('');
   $('#valuation-rows').innerHTML = data.funds.map((fund, i) => {
     const row = historyFor(fund).at(-1) ?? {};
-    const v = ranks[i];
-    return `<tr><td><strong>${e(fund.shortName)}</strong><small>${e(fund.indexCode)} · ETF ${e(fund.etf)}</small></td><td><span class="metric-badge">DY</span><small>股息率</small></td><td class="dy-cell">${format(row[`dy${basis}`], '%')}<small>${e(row.date ?? '暂无')}</small></td><td>${water(v)}</td><td><span class="rating ${v.tone}">${v.label}</span></td><td>${format(row[`pe${basis}`])}<small>${rankText(fund,`pe${basis}`)}</small></td><td>${format(basis === 'h' ? row.pbh : fund.factsheet?.pb)}<small>${basis === 'h' ? rankText(fund,'pbh') : e(fund.factsheet?.date ?? '暂无数据')}</small></td></tr>`;
+    return `<tr>
+      <td><strong>${e(fund.shortName)}</strong><small>${e(fund.indexCode)} · ETF ${e(fund.etf)}</small></td>
+      <td class="dy-cell"><span class="mobile-label">股息率 </span>${format(row[`dy${basis}`], '%')}<small>${e(row.date ?? '暂无')}</small></td>
+      <td class="levels"><div class="mobile-label">历史估值水位</div>${ranks[i].map(water).join('')}</td>
+      <td><span class="mobile-label">PE </span>${format(row[`pe${basis}`])}<small>${rankText(fund,`pe${basis}`)}</small></td>
+      <td><span class="mobile-label">PB </span>${format(basis === 'h' ? row.pbh : fund.factsheet?.pb)}<small>${basis === 'h' ? rankText(fund,'pbh') : e(fund.factsheet?.date ?? '暂无数据')}</small></td>
+    </tr>`;
   }).join('');
-  $('#rank-window').textContent = `分位区间 · 近 ${years} 年`;
-  const coverage = ranks.map((v,i) => `${data.funds[i].etf} · ${v.count ? v.start + ' 至 ' + v.end : '暂无有效样本'}`);
-  $('#coverage-note').textContent = `股息率实际覆盖　${coverage.join('　 /　 ')}` +
-    (ranks.some(v => v.score === null) ? '。样本不足或最新值缺失时暂不评级。' : '');
+  $('#rank-coverage').innerHTML = data.funds.map((fund, i) => `<div>
+    <b>${e(fund.shortName)} · ${e(fund.etf)}</b>
+    ${ranks[i].map(v => `<div>近 ${v.years} 年　${coverageText(v)}</div>`).join('')}
+  </div>`).join('');
   $('#source-list').innerHTML = data.funds.map(fund => `<div class="source-row"><div>${e(fund.indexCode)} · ${e(fund.shortName)}<small>${e(fund.note)}</small></div><span class="source-state">易方达 + 中证</span></div>`).join('');
   document.querySelector('[data-metric="pb"]').disabled = basis !== 'h';
   if (basis !== 'h' && metric === 'pb') metric = 'dy';
