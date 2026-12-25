@@ -29,3 +29,25 @@ test('CSV preserves missingness, index and provenance', () => {
   assert.ok(output.startsWith('\uFEFF'));
   assert.ok(output.includes('"513820","930914","2026-12-01","10","","5","6"'));
 });
+
+test('the four lookbacks rank DY, PE and PB within the selected calendar window', () => {
+  const history = [];
+  for (let year = 2014; year <= 2025; year++) {
+    for (let day = 1; day <= 200; day++) {
+      const date = new Date(Date.UTC(year, 0, day)).toISOString().slice(0, 10);
+      const value = year === 2025 ? 3 : 1;
+      history.push({date, dyh:value, peh:value, pbh:value});
+    }
+  }
+  history.push({date:'2026-01-01', dyh:2, peh:2, pbh:2});
+  for (const years of [1,3,5,10]) {
+    const count = years * 200 + 1;
+    const expected = (count - 200 - 0.5) / count * 100;
+    for (const key of ['dyh','peh','pbh']) {
+      const result = valuation(history, key, years);
+      assert.equal(result.start, `${2026-years}-01-01`);
+      assert.equal(result.count, count);
+      assert.equal(result.score, key === 'dyh' ? 100 - expected : expected);
+    }
+  }
+});

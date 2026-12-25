@@ -7,7 +7,14 @@ let data;
 let selected = '513820';
 let basis = 'h';
 let metric = 'dy';
-let years = 100;
+const periodKey = 'dividend-observatory.rankYears';
+const periods = [1, 3, 5, 10];
+let years = 10;
+try {
+  const saved = Number(localStorage.getItem(periodKey));
+  if (periods.includes(saved)) years = saved;
+} catch { /* Storage is optional. */ }
+let showAllHistory = false;
 let plotted = [];
 let selectedPoint = 0;
 let busy = false;
@@ -15,7 +22,7 @@ let dividendSelected = '513820';
 let dividendYear = 'all';
 const historyFor = fund => basis === 'h' ? fund.indexHub?.history ?? [] : fund.history;
 const basisName = () => basis === 'h' ? '易方达指数直通车' : `中证 · ${basis === '1' ? '总股本' : '计算用股本'}`;
-const rankText = (fund, key) => { const v=valuation(historyFor(fund),key); return v.score===null?'分位待积累':`近10年内 ${v.score.toFixed(1)}%位`; };
+const rankText = (fund, key) => { const v=valuation(historyFor(fund),key,years); return v.score===null?'分位待积累':`近${years}年内 ${v.score.toFixed(1)}%位`; };
 const metricName = () => ({dy:'股息率',pe:'市盈率',pb:'市净率'})[metric];
 const successTimes = fund => [fund.lastSuccessAt, fund.factsheetLastSuccessAt, ...(fund.indexHub ? [fund.indexHub.lastSuccessAt] : []), ...(fund.distributions ? [fund.distributions.lastSuccessAt] : [])];
 
@@ -118,7 +125,7 @@ function linePoints(rows, key, width, height, padding = 5) {
   return rows.map((row, i) => finite(row[key]) ? `${padding + i / Math.max(rows.length - 1, 1) * (width - padding * 2)},${height - padding - (row[key] - min) / (max - min || 1) * (height - padding * 2)}` : null).filter(Boolean).join(' ');
 }
 function sparkline(fund) {
-  const points = linePoints(historyFor(fund), `dy${basis}`, 180, 60, 4);
+  const points = linePoints(windowRows(historyFor(fund), years), `dy${basis}`, 180, 60, 4);
   return `<svg class="sparkline" viewBox="0 0 180 60" aria-hidden="true"><path d="M0 55H180" stroke="#edf0e9" fill="none"/><polyline points="${points}" stroke="${fund.etf === '513820' ? '#b39051' : '#83a58d'}" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg>`;
 }
 function water(v) {
@@ -131,23 +138,30 @@ function render() {
   const checked = Number.isFinite(latest) ? new Date(latest).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : '尚未更新';
   const partial = data.funds.some(f=>[f.status,f.factsheetStatus,f.indexHub?.status,f.distributions?.status].some(status=>status!=='ok'));
   $('#data-time').textContent = `${partial?'最近部分更新':'最近成功更新'} ${checked}（北京时间）`;
+  renderValuations();
+  renderDividends();
+}
+
+function renderValuations() {
+  const ranks = data.funds.map(fund => valuation(historyFor(fund), `dy${basis}`, years));
   $('#fund-cards').innerHTML = data.funds.map(fund => {
     const row = historyFor(fund).at(-1) ?? {};
     const fact = basis === 'h' ? {pb:row.pbh,date:row.date} : fund.factsheet;
     return `<article class="fund-card"><div class="fund-head"><div><h3>${e(fund.shortName)}</h3><p>${e(fund.indexName)} · ${e(fund.indexCode)}</p></div><a class="code-chip" href="${safeLink(fund.fundUrl)}" target="_blank" rel="noreferrer" title="查看基金信息">${e(fund.etf)}</a></div><div class="fund-core"><div><span class="dy-label">指数股息率 DY</span><strong class="dy-number">${format(row[`dy${basis}`])}<small>%</small></strong></div>${sparkline(fund)}</div><div class="card-metrics"><div><span>市盈率 PE · ${basis === 'h' ? 'TTM' : basis === '1' ? '总股本' : '计算用股本'}</span><b>${format(row[`pe${basis}`])}</b><small>倍 · ${rankText(fund,`pe${basis}`)}</small></div><div><span>市净率 PB · ${basis === 'h' ? 'LF / 日度' : '月度'}</span><b>${format(fact?.pb)}</b><small>${finite(fact?.pb) ? '倍' : '数据暂缺'}${basis === 'h' ? ' · '+rankText(fund,'pbh') : ''}</small></div></div><div class="card-foot"><span>日度 ${e(row.date ?? '暂无')} · PB ${e(fact?.date ?? '暂无')}</span><span class="status-pill">${sourceState(fund)}</span></div></article>`;
   }).join('');
-  $('#valuation-rows').innerHTML = data.funds.map(fund => {
+  $('#valuation-rows').innerHTML = data.funds.map((fund, i) => {
     const row = historyFor(fund).at(-1) ?? {};
-    const v = valuation(historyFor(fund), `dy${basis}`);
+    const v = ranks[i];
     return `<tr><td><strong>${e(fund.shortName)}</strong><small>${e(fund.indexCode)} · ETF ${e(fund.etf)}</small></td><td><span class="metric-badge">DY</span><small>股息率</small></td><td class="dy-cell">${format(row[`dy${basis}`], '%')}<small>${e(row.date ?? '暂无')}</small></td><td>${water(v)}</td><td><span class="rating ${v.tone}">${v.label}</span></td><td>${format(row[`pe${basis}`])}<small>${rankText(fund,`pe${basis}`)}</small></td><td>${format(basis === 'h' ? row.pbh : fund.factsheet?.pb)}<small>${basis === 'h' ? rankText(fund,'pbh') : e(fund.factsheet?.date ?? '暂无数据')}</small></td></tr>`;
   }).join('');
-  const insufficient = data.funds.filter(fund => valuation(historyFor(fund), `dy${basis}`).score === null);
-  $('#coverage-note').innerHTML = insufficient.length ? '<b>该口径历史仍在积累。</b> 样本不足时暂不评级。可切换「易方达 · 长期历史」查看已回填的股息率、PE 与 PB。' : '<b>长期历史已回填。</b> 观察表使用最近 10 年内的同源数据；下方选「全部」可查看最早记录。易方达与中证口径独立，不拼接计算。';
+  $('#rank-window').textContent = `分位区间 · 近 ${years} 年`;
+  const coverage = ranks.map((v,i) => `${data.funds[i].etf} · ${v.count ? v.start + ' 至 ' + v.end : '暂无有效样本'}`);
+  $('#coverage-note').textContent = `股息率实际覆盖　${coverage.join('　 /　 ')}` +
+    (ranks.some(v => v.score === null) ? '。样本不足或最新值缺失时暂不评级。' : '');
   $('#source-list').innerHTML = data.funds.map(fund => `<div class="source-row"><div>${e(fund.indexCode)} · ${e(fund.shortName)}<small>${e(fund.note)}</small></div><span class="source-state">易方达 + 中证</span></div>`).join('');
   document.querySelector('[data-metric="pb"]').disabled = basis !== 'h';
   if (basis !== 'h' && metric === 'pb') metric = 'dy';
   renderChart();
-  renderDividends();
 }
 
 const money = (value, digits=4) => finite(value) ? value.toFixed(digits) : '—';
@@ -188,14 +202,13 @@ function renderChart() {
   const fund = data.funds.find(fund => fund.etf === selected);
   const key = `${metric}${basis}`;
   const suffix = metric === 'dy' ? '%' : ' 倍';
-  const rows = windowRows(historyFor(fund), years);
+  const rows = showAllHistory ? historyFor(fund) : windowRows(historyFor(fund), years);
   plotted = rows;
   $('#history-head').innerHTML = basis === 'h' ? '<tr><th>日期</th><th>PE · TTM</th><th>PB · LF</th><th>股息率 DY</th></tr>' : '<tr><th>日期</th><th>PE · 总股本</th><th>PE · 计算用股本</th><th>DY · 总股本</th><th>DY · 计算用股本</th></tr>';
   $('#history-rows').innerHTML = [...rows].reverse().map(row => basis === 'h' ? `<tr><td>${e(row.date)}</td><td>${format(row.peh)}</td><td>${format(row.pbh)}</td><td>${format(row.dyh,'%')}</td></tr>` : `<tr><td>${e(row.date)}</td><td>${format(row.pe1)}</td><td>${format(row.pe2)}</td><td>${format(row.dy1,'%')}</td><td>${format(row.dy2,'%')}</td></tr>`).join('');
   selectedPoint = Math.max(0, rows.length - 1);
   document.querySelectorAll('[data-etf]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.etf === selected)));
   document.querySelectorAll('[data-metric]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.metric === metric)));
-  document.querySelectorAll('[data-years]').forEach(button => button.setAttribute('aria-pressed', String(+button.dataset.years === years)));
   $('#chart-description').textContent = `${fund.indexName} · ${basisName()}独立口径`;
   $('#chart-label').textContent = `最新${metricName()}`;
   $('#chart-value').textContent = format(rows.at(-1)?.[key], suffix);
@@ -225,8 +238,8 @@ function renderChart() {
   const lastIndex = rows.findLastIndex(row => finite(row[key]));
   $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}<path d="${path}" fill="none" stroke="${lineColor}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>${dates}<circle id="point-marker" cx="${x(lastIndex)}" cy="${y(rows[lastIndex][key])}" r="4" fill="${lineColor}" stroke="white" stroke-width="2"/></svg>`;
   $('#chart').setAttribute('aria-label', `${fund.shortName}${metricName()}，从 ${rows[0].date} 至 ${rows.at(-1).date}，最低 ${format(minimum, suffix)}，最高 ${format(maximum, suffix)}。下方滑块可逐日查看。`);
-  const v = valuation(rows, key, years);
-  $('#chart-stats').innerHTML = `<div><span>区间最低</span><b>${format(minimum, suffix)}</b></div><div><span>区间最高</span><b>${format(maximum, suffix)}</b></div><div><span>区间均值</span><b>${format(values.reduce((a,b)=>a+b,0)/n, suffix)}</b></div><div><span>${metric === 'dy' ? '反向估值分位' : '估值分位'}</span><b>${v.score === null ? '历史待积累' : format(v.score, '%')}</b><small>${n} 日样本</small></div>`;
+  const v = valuation(historyFor(fund), key, years);
+  $('#chart-stats').innerHTML = `<div><span>区间最低</span><b>${format(minimum, suffix)}</b></div><div><span>区间最高</span><b>${format(maximum, suffix)}</b></div><div><span>区间均值</span><b>${format(values.reduce((a,b)=>a+b,0)/n, suffix)}</b></div><div><span>近${years}年${metric === 'dy' ? '反向估值分位' : '估值分位'}</span><b>${v.score === null ? '历史待积累' : format(v.score, '%')}</b><small>${v.count} 日样本</small></div>`;
   $('#chart-point').disabled = false;
   $('#chart-point').max = rows.length-1;
   $('#chart-point').value = selectedPoint;
@@ -244,7 +257,22 @@ $('#dividend-year').addEventListener('change',event=>{dividendYear=event.target.
 document.querySelectorAll('[data-etf]').forEach(button => button.addEventListener('click', () => {selected=button.dataset.etf;renderChart();}));
 document.querySelectorAll('[data-select]').forEach(link => link.addEventListener('click', () => {selected=link.dataset.select;renderChart();}));
 document.querySelectorAll('[data-metric]').forEach(button => button.addEventListener('click', () => {metric=button.dataset.metric;renderChart();}));
-document.querySelectorAll('[data-years]').forEach(button => button.addEventListener('click', () => {years=+button.dataset.years;renderChart();}));
+function syncPeriods() {
+  for (const button of document.querySelectorAll('[data-years]')) {
+    const all = showAllHistory && button.closest('.period-tabs');
+    button.setAttribute('aria-pressed', String(button.dataset.years === (all ? 'all' : String(years))));
+  }
+}
+syncPeriods();
+document.querySelectorAll('[data-years]').forEach(button => button.addEventListener('click', () => {
+  showAllHistory = button.dataset.years === 'all';
+  if (!showAllHistory) {
+    years = Number(button.dataset.years);
+    try { localStorage.setItem(periodKey, String(years)); } catch { /* Session only. */ }
+  }
+  syncPeriods();
+  if (data) renderValuations();
+}));
 let lastAutoAttempt = 0;
 function checkAge() {
   if (document.hidden || busy || !data || Date.now() - lastAutoAttempt < 300000) return;
